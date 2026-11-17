@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 
 import {
@@ -48,7 +49,7 @@ const sampleRecords = [
     location: 'Section A | Row 5',
     contractEnd: 'Mar 14, 2031',
     expiryNote: '4 years before expiry',
-    epitaph: 'A mother\u2019s love never fades.',
+    epitaph: 'A mother’s love never fades.',
   },
   {
     id: '2',
@@ -177,6 +178,7 @@ const BottomNavigation = ({ active, onNavigate }) => {
           key={item.key}
           style={styles.navItem}
           onPress={() => onNavigate(item.key)}
+          activeOpacity={0.7}
         >
           <View
             style={[
@@ -199,7 +201,7 @@ const BottomNavigation = ({ active, onNavigate }) => {
   );
 };
 
-// QR RESULT BACKGROUND (dimmed cemetery photo behind the result cards)
+// QR RESULT BACKGROUND
 const QrResultBackground = ({ children }) => (
   <ImageBackground
     source={cemeteryPhoto}
@@ -212,7 +214,7 @@ const QrResultBackground = ({ children }) => (
   </ImageBackground>
 );
 
-// DETAIL ROW INSIDE THE VALID QR CARD
+// DETAIL ROW
 const QrDetailRow = ({ label, value }) => (
   <View style={styles.qrDetailRow}>
     <Text style={styles.qrDetailLabel}>{label}</Text>
@@ -229,7 +231,7 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // SEARCH RECORDS STATES
+  // SEARCH STATES
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRecord, setSelectedRecord] = useState(null);
 
@@ -244,7 +246,7 @@ export default function App() {
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
 
-  // LOAD INTER FONTS
+  // LOAD FONTS
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -257,7 +259,7 @@ export default function App() {
     return null;
   }
 
-  // LOGIN VALIDATION
+  // LOGIN
   const handleLogin = () => {
     if (!email.trim() || !password.trim()) {
       Alert.alert(
@@ -270,7 +272,7 @@ export default function App() {
     setScreen('dashboard');
   };
 
-  // SIGN UP VALIDATION
+  // SIGN UP
   const handleSignup = () => {
     if (
       !fullName.trim() ||
@@ -312,20 +314,17 @@ export default function App() {
   const openScanner = () => {
     setScanLocked(false);
     setScannedRecord(null);
+    setScannedData('');
     setScreen('qrScanner');
   };
 
   // QR SCAN HANDLER
-  // Accepts a plot number ("B-024"), a record ID ("2"),
-  // or either one prefixed with "GRAVE:" / "GRAVE-" (e.g. "GRAVE:B-024").
   const handleBarcodeScanned = ({ data }) => {
     if (scanLocked) return;
 
     setScanLocked(true);
     setScannedData(String(data));
 
-    // Ignore case, spaces, dashes and symbols so "GRAVE:B-024",
-    // "b 024", "grave-b024" or a link containing the plot all work.
     const clean = (text) =>
       String(text)
         .toLowerCase()
@@ -359,7 +358,10 @@ export default function App() {
 
   const handleSendFeedback = () => {
     if (rating === 0) {
-      Alert.alert('Rating Needed', 'Please tap a star to rate GRAVE.');
+      Alert.alert(
+        'Rating Needed',
+        'Please tap a star to rate GRAVE.'
+      );
       return;
     }
 
@@ -373,18 +375,25 @@ export default function App() {
     }, 2000);
   };
 
-  // BOTTOM NAVIGATION ACTIONS
+  // BOTTOM NAVIGATION
   const handleNavigation = (destination) => {
     if (destination === 'home') {
       setScreen('dashboard');
     } else if (destination === 'search') {
+      setSearchQuery('');
       setScreen('searchRecords');
     } else if (destination === 'map') {
-      Alert.alert('Virtual Map', 'The cemetery map will be implemented next.');
+      Alert.alert(
+        'Virtual Map',
+        'The cemetery map will be implemented next.'
+      );
     } else if (destination === 'qr') {
       openScanner();
     } else if (destination === 'profile') {
-      Alert.alert('Profile', 'The profile screen will be implemented next.');
+      Alert.alert(
+        'Profile',
+        'The profile screen will be implemented next.'
+      );
     }
   };
 
@@ -598,7 +607,6 @@ export default function App() {
               </Text>
             </View>
 
-            {/* SEARCH BAR */}
             <View style={styles.searchBar}>
               <TextInput
                 style={styles.searchInput}
@@ -613,50 +621,49 @@ export default function App() {
               <Text style={styles.searchIcon}>⌕</Text>
             </View>
 
-            {/* SEARCH RESULTS */}
-            {searchQuery.trim().length > 0 && filteredRecords.length > 0 && (
-              <View style={styles.resultsCard}>
-                <Text style={styles.resultsCount}>
-                  {filteredRecords.length} records found
-                </Text>
-
-                {filteredRecords.map((record) => (
-                  <RecordItem
-                    key={record.id}
-                    record={record}
-                    onPress={() => setSelectedRecord(record)}
-                  />
-                ))}
-              </View>
-            )}
-
-            {/* NO RECORDS FOUND */}
-            {searchQuery.trim().length > 0 && filteredRecords.length === 0 && (
-              <View style={styles.noRecordsCard}>
-                <Text style={styles.noRecordsTitle}>
-                  No Records Found
-                </Text>
-
-                <Text style={styles.noRecordsText}>
-                  Check the spelling. Try the surname only,
-                  section, or search by plot number.
-                </Text>
-
-                <View style={styles.noRecordsDivider} />
-
-                <TouchableOpacity
-                  style={styles.scanButton}
-                  onPress={openScanner}
-                >
-                  <Text style={styles.scanButtonText}>
-                    Scan a QR code
+            {searchQuery.trim().length > 0 &&
+              filteredRecords.length > 0 && (
+                <View style={styles.resultsCard}>
+                  <Text style={styles.resultsCount}>
+                    {filteredRecords.length} records found
                   </Text>
-                </TouchableOpacity>
-              </View>
-            )}
+
+                  {filteredRecords.map((record) => (
+                    <RecordItem
+                      key={record.id}
+                      record={record}
+                      onPress={() => setSelectedRecord(record)}
+                    />
+                  ))}
+                </View>
+              )}
+
+            {searchQuery.trim().length > 0 &&
+              filteredRecords.length === 0 && (
+                <View style={styles.noRecordsCard}>
+                  <Text style={styles.noRecordsTitle}>
+                    No Records Found
+                  </Text>
+
+                  <Text style={styles.noRecordsText}>
+                    Check the spelling. Try the surname only,
+                    section, or search by plot number.
+                  </Text>
+
+                  <View style={styles.noRecordsDivider} />
+
+                  <TouchableOpacity
+                    style={styles.scanButton}
+                    onPress={openScanner}
+                  >
+                    <Text style={styles.scanButtonText}>
+                      Scan a QR code
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
           </ScrollView>
 
-          {/* BOTTOM NAVIGATION */}
           <BottomNavigation
             active="search"
             onNavigate={handleNavigation}
@@ -728,9 +735,7 @@ export default function App() {
                   style={styles.closeDetailsButton}
                   onPress={() => setSelectedRecord(null)}
                 >
-                  <Text style={styles.closeDetailsText}>
-                    Close
-                  </Text>
+                  <Text style={styles.closeDetailsText}>Close</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -754,7 +759,9 @@ export default function App() {
               style={StyleSheet.absoluteFill}
               facing="back"
               barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-              onBarcodeScanned={scanLocked ? undefined : handleBarcodeScanned}
+              onBarcodeScanned={
+                scanLocked ? undefined : handleBarcodeScanned
+              }
             />
           ) : (
             <ImageBackground
@@ -779,7 +786,8 @@ export default function App() {
               </View>
 
               <Text style={styles.qrHint}>
-                Point your camera at the QR code{'\n'}on the grave marker
+                Point your camera at the QR code{'\n'}
+                on the grave marker
               </Text>
             </View>
           ) : (
@@ -809,7 +817,10 @@ export default function App() {
           )}
         </View>
 
-        <BottomNavigation active="qr" onNavigate={handleNavigation} />
+        <BottomNavigation
+          active="qr"
+          onNavigate={handleNavigation}
+        />
       </View>
     );
   }
@@ -819,19 +830,15 @@ export default function App() {
     return (
       <QrResultBackground>
         <View style={styles.qrResultScreen}>
-          <TouchableOpacity
-            style={styles.modalBackdrop}
-            activeOpacity={1}
-            onPress={openScanner}
-          />
-
-          <View style={styles.qrResultCenter} pointerEvents="box-none">
+          <View style={styles.qrResultCenter}>
             <View style={styles.qrCard}>
               <View style={styles.qrAvatar}>
                 <Text style={styles.qrAvatarIcon}>♙</Text>
               </View>
 
-              <Text style={styles.qrName}>{scannedRecord.name}</Text>
+              <Text style={styles.qrName}>
+                {scannedRecord.name}
+              </Text>
 
               <Text style={styles.qrYears}>
                 {scannedRecord.birthDate} - {scannedRecord.deathDate}
@@ -852,7 +859,7 @@ export default function App() {
               </View>
 
               <Text style={styles.qrEpitaph}>
-                {'\u201C'}{scannedRecord.epitaph}{'\u201D'}
+                “{scannedRecord.epitaph}”
               </Text>
 
               <TouchableOpacity
@@ -865,7 +872,9 @@ export default function App() {
                   )
                 }
               >
-                <Text style={styles.viewMapText}>◈  View on Map</Text>
+                <Text style={styles.viewMapText}>
+                  ◈ View on Map
+                </Text>
               </TouchableOpacity>
 
               <Text style={styles.qrLikingText}>
@@ -884,7 +893,10 @@ export default function App() {
             </View>
           </View>
 
-          <BottomNavigation active="qr" onNavigate={handleNavigation} />
+          <BottomNavigation
+            active="qr"
+            onNavigate={handleNavigation}
+          />
         </View>
       </QrResultBackground>
     );
@@ -916,12 +928,17 @@ export default function App() {
                 activeOpacity={0.8}
                 onPress={openScanner}
               >
-                <Text style={styles.scanAgainText}>Scan again</Text>
+                <Text style={styles.scanAgainText}>
+                  Scan again
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
 
-          <BottomNavigation active="qr" onNavigate={handleNavigation} />
+          <BottomNavigation
+            active="qr"
+            onNavigate={handleNavigation}
+          />
         </View>
       </QrResultBackground>
     );
@@ -930,12 +947,11 @@ export default function App() {
   // SCREEN 8: FEEDBACK
   if (screen === 'feedback') {
     return (
-      <View style={styles.feedbackScreen}>
+     <ImageBackground
+  source={require('./assets/images/grave-background.png')}
+  style={styles.feedbackScreen}
+  resizeMode="cover">
         <StatusBar barStyle="light-content" />
-
-        {/* SKY AND HILLS */}
-        <View style={styles.hillWhite} />
-        <View style={styles.hillGreen} />
 
         <KeyboardAvoidingView
           style={styles.feedbackContent}
@@ -947,15 +963,15 @@ export default function App() {
             showsVerticalScrollIndicator={false}
           >
             {feedbackSent && (
-              <View style={styles.feedbackBanner}>
-                <Text style={styles.feedbackBannerText}>
-                  Feedback Submitted
-                </Text>
-              </View>
-            )}
+  <View style={styles.feedbackBanner}>
+    <Text style={styles.feedbackBannerText}>
+      Feedback Submitted
+    </Text>
+  </View>
+)}
 
             <View style={styles.feedbackTitleRow}>
-              <View style={styles.feedbackTitleBar} />
+           
               <Text style={styles.feedbackTitle}>FEEDBACK</Text>
             </View>
 
@@ -965,7 +981,8 @@ export default function App() {
               </Text>
 
               <Text style={styles.feedbackSubheading}>
-                Rate your experience{'\n'}and tell us what we can do
+                Rate your experience{'\n'}
+                and tell us what we can do
               </Text>
 
               <View style={styles.starRow}>
@@ -983,7 +1000,9 @@ export default function App() {
                 ))}
               </View>
 
-              <Text style={styles.starHint}>Tap a star to rate GRAVE</Text>
+              <Text style={styles.starHint}>
+                Tap a star to rate GRAVE
+              </Text>
 
               <Text style={styles.feedbackLabel}>
                 Anything to add? (optional)
@@ -1006,24 +1025,30 @@ export default function App() {
                 onPress={handleSendFeedback}
                 disabled={feedbackSent}
               >
-                <Text style={styles.buttonText}>Send Feedback</Text>
+                <Text style={styles.buttonText}>
+                  Send Feedback
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={openScanner}
                 disabled={feedbackSent}
               >
-                <Text style={styles.feedbackCancel}>Cancel</Text>
+                <Text style={styles.feedbackCancel}>
+                  Cancel
+                </Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
 
-        <BottomNavigation active="qr" onNavigate={handleNavigation} />
-      </View>
+        <BottomNavigation
+          active="qr"
+          onNavigate={handleNavigation}
+        />
+          </ImageBackground>
     );
   }
-
   // SCREEN 9: DASHBOARD
   return (
     <Background>
@@ -1041,7 +1066,6 @@ export default function App() {
           </TouchableOpacity>
         </View>
 
-        {/* ABOUT GRAVE */}
         <View style={styles.aboutCard}>
           <Text style={styles.aboutTitle}>About GRAVE</Text>
 
@@ -1074,12 +1098,14 @@ export default function App() {
           </Text>
         </View>
 
-        {/* DASHBOARD MENU */}
         <View style={styles.menuGrid}>
           <TouchableOpacity
             style={styles.menuCard}
             onPress={() =>
-              Alert.alert('Profile', 'Profile screen will be implemented next.')
+              Alert.alert(
+                'Profile',
+                'The profile screen will be implemented next.'
+              )
             }
           >
             <Text style={styles.menuIcon}>♙</Text>
@@ -1107,7 +1133,10 @@ export default function App() {
           <TouchableOpacity
             style={styles.menuCard}
             onPress={() =>
-              Alert.alert('Virtual Map', 'Cemetery map will be implemented next.')
+              Alert.alert(
+                'Virtual Map',
+                'Cemetery map will be implemented next.'
+              )
             }
           >
             <Text style={styles.menuIcon}>◈</Text>
@@ -1195,6 +1224,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     marginHorizontal: 12,
     color: '#111111',
+    fontSize: 14,
   },
 
   // BUTTONS
@@ -1244,7 +1274,7 @@ const styles = StyleSheet.create({
   backText: {
     fontFamily: 'Inter_600SemiBold',
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 16,
   },
 
   cardScroll: {
@@ -1265,15 +1295,16 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#201D4B',
-    fontSize: 17,
+    fontSize: 20,
     textAlign: 'center',
   },
 
   cardSubtitle: {
     fontFamily: 'Inter_400Regular',
     color: '#29264F',
-    fontSize: 11,
+    fontSize: 13,
     textAlign: 'center',
+    marginTop: 4,
   },
 
   formFields: {
@@ -1291,18 +1322,18 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: 'Inter_600SemiBold',
     color: '#201D4B',
-    fontSize: 12,
-    marginBottom: 6,
+    fontSize: 13,
+    marginBottom: 7,
   },
 
   input: {
     fontFamily: 'Inter_400Regular',
-    height: 40,
+    height: 44,
     borderWidth: 1,
     borderColor: '#BDBDBD',
     borderRadius: 8,
     paddingHorizontal: 12,
-    fontSize: 13,
+    fontSize: 14,
     color: '#222222',
     backgroundColor: '#DADADA',
   },
@@ -1317,13 +1348,13 @@ const styles = StyleSheet.create({
   linkText: {
     fontFamily: 'Inter_400Regular',
     color: '#222222',
-    fontSize: 11,
+    fontSize: 12,
   },
 
   link: {
     fontFamily: 'Inter_600SemiBold',
     color: '#201D4B',
-    fontSize: 11,
+    fontSize: 12,
   },
 
   // DASHBOARD
@@ -1369,7 +1400,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_400Regular',
     color: '#252525',
     fontSize: 14,
-    lineHeight: 20,
+    lineHeight: 21,
     marginBottom: 12,
   },
 
@@ -1382,23 +1413,23 @@ const styles = StyleSheet.create({
 
   howTitle: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 24,
+    fontSize: 23,
     color: '#222222',
-    marginBottom: 4,
+    marginBottom: 5,
   },
 
   howText: {
     fontFamily: 'Inter_400Regular',
     color: '#222222',
-    fontSize: 12,
-    lineHeight: 20,
+    fontSize: 13,
+    lineHeight: 21,
   },
 
   rememberText: {
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
     color: '#222222',
-    fontSize: 11,
+    fontSize: 12,
     fontStyle: 'italic',
     marginTop: 15,
   },
@@ -1415,7 +1446,7 @@ const styles = StyleSheet.create({
     minHeight: 75,
     backgroundColor: '#DADADA',
     borderRadius: 9,
-    padding: 12,
+    padding: 14,
     marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1426,8 +1457,8 @@ const styles = StyleSheet.create({
 
   menuIcon: {
     color: '#201D4B',
-    fontSize: 21,
-    marginRight: 7,
+    fontSize: 24,
+    marginRight: 8,
   },
 
   menuTitle: {
@@ -1439,15 +1470,15 @@ const styles = StyleSheet.create({
   menuSubtitle: {
     fontFamily: 'Inter_400Regular',
     color: '#333333',
-    fontSize: 8,
-    marginTop: 2,
+    fontSize: 10,
+    marginTop: 3,
   },
 
   dashboardQuestion: {
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
     color: '#000000',
-    fontSize: 11,
+    fontSize: 12,
     marginTop: 5,
   },
 
@@ -1469,8 +1500,8 @@ const styles = StyleSheet.create({
 
   searchContent: {
     paddingHorizontal: 24,
-    paddingTop: 55,
-    paddingBottom: 100,
+    paddingTop: 45,
+    paddingBottom: 35,
     minHeight: '100%',
   },
 
@@ -1481,17 +1512,17 @@ const styles = StyleSheet.create({
   searchTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 20,
     letterSpacing: 0.5,
   },
 
   searchBar: {
-    height: 42,
+    height: 48,
     backgroundColor: '#DADADA',
     borderRadius: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: 15,
     elevation: 3,
     marginBottom: 20,
   },
@@ -1499,13 +1530,13 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
+    fontSize: 14,
     color: '#222222',
     height: '100%',
   },
 
   searchIcon: {
-    fontSize: 20,
+    fontSize: 24,
     color: '#222222',
     marginLeft: 5,
   },
@@ -1520,15 +1551,15 @@ const styles = StyleSheet.create({
   resultsCount: {
     fontFamily: 'Inter_400Regular',
     color: '#777777',
-    fontSize: 10,
-    paddingHorizontal: 12,
-    paddingTop: 10,
-    paddingBottom: 5,
+    fontSize: 12,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 7,
   },
 
   recordItem: {
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
     backgroundColor: '#DADADA',
     borderBottomWidth: 1,
     borderBottomColor: '#BBBBBB',
@@ -1537,34 +1568,34 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: 'Inter_400Regular',
     color: '#888888',
-    fontSize: 9,
-    marginBottom: 3,
+    fontSize: 11,
+    marginBottom: 4,
   },
 
   recordName: {
     fontFamily: 'Inter_600SemiBold',
     color: '#222222',
-    fontSize: 11,
+    fontSize: 14,
   },
 
   recordDate: {
     fontFamily: 'Inter_400Regular',
     color: '#555555',
-    fontSize: 9,
-    marginTop: 2,
+    fontSize: 11,
+    marginTop: 4,
   },
 
   recordPlot: {
     fontFamily: 'Inter_400Regular',
     color: '#555555',
-    fontSize: 9,
-    marginTop: 2,
+    fontSize: 11,
+    marginTop: 3,
   },
 
   noRecordsCard: {
     backgroundColor: '#DADADA',
     borderRadius: 8,
-    padding: 18,
+    padding: 20,
     alignItems: 'center',
     marginTop: 25,
     elevation: 4,
@@ -1573,16 +1604,16 @@ const styles = StyleSheet.create({
   noRecordsTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#222222',
-    fontSize: 13,
-    marginBottom: 7,
+    fontSize: 17,
+    marginBottom: 9,
   },
 
   noRecordsText: {
     fontFamily: 'Inter_400Regular',
     color: '#333333',
-    fontSize: 10,
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 16,
+    lineHeight: 20,
   },
 
   noRecordsDivider: {
@@ -1594,7 +1625,7 @@ const styles = StyleSheet.create({
 
   scanButton: {
     width: '100%',
-    height: 39,
+    height: 44,
     borderRadius: 9,
     backgroundColor: '#104C36',
     justifyContent: 'center',
@@ -1604,30 +1635,32 @@ const styles = StyleSheet.create({
   scanButtonText: {
     fontFamily: 'Inter_600SemiBold',
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 13,
   },
 
   // BOTTOM NAVIGATION
   bottomNav: {
-    height: 48,
+    height: 68,
     width: '100%',
     backgroundColor: '#104C36',
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
     paddingHorizontal: 8,
+    paddingVertical: 6,
   },
 
   navItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 48,
   },
 
   navIconContainer: {
-    width: 30,
-    height: 30,
-    borderRadius: 20,
+    width: 42,
+    height: 42,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1637,7 +1670,7 @@ const styles = StyleSheet.create({
   },
 
   navIcon: {
-    fontSize: 19,
+    fontSize: 25,
     color: '#FFFFFF',
   },
 
@@ -1673,8 +1706,8 @@ const styles = StyleSheet.create({
   },
 
   profileCircle: {
-    width: 43,
-    height: 43,
+    width: 48,
+    height: 48,
     borderRadius: 25,
     backgroundColor: '#BDBDBD',
     justifyContent: 'center',
@@ -1683,7 +1716,7 @@ const styles = StyleSheet.create({
 
   profileIcon: {
     color: '#333333',
-    fontSize: 23,
+    fontSize: 25,
   },
 
   detailsNameContainer: {
@@ -1693,15 +1726,15 @@ const styles = StyleSheet.create({
 
   detailsName: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 12,
+    fontSize: 15,
     color: '#222222',
   },
 
   detailsDate: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 9,
+    fontSize: 12,
     color: '#777777',
-    marginTop: 2,
+    marginTop: 3,
   },
 
   detailsFields: {
@@ -1715,12 +1748,12 @@ const styles = StyleSheet.create({
   detailLabel: {
     fontFamily: 'Inter_600SemiBold',
     color: '#222222',
-    fontSize: 10,
+    fontSize: 12,
     marginBottom: 5,
   },
 
   detailValueBox: {
-    height: 37,
+    height: 40,
     borderWidth: 1,
     borderColor: '#D0D0D0',
     borderRadius: 8,
@@ -1730,13 +1763,13 @@ const styles = StyleSheet.create({
 
   detailValue: {
     fontFamily: 'Inter_400Regular',
-    fontSize: 11,
+    fontSize: 13,
     color: '#333333',
   },
 
   closeDetailsButton: {
     backgroundColor: '#104C36',
-    height: 40,
+    height: 44,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1746,7 +1779,7 @@ const styles = StyleSheet.create({
   closeDetailsText: {
     fontFamily: 'Inter_600SemiBold',
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 13,
   },
 
   // QR SCANNER
@@ -1770,20 +1803,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
+    paddingTop: 40,
   },
 
   qrTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 16,
-    marginBottom: 22,
+    fontSize: 20,
+    marginBottom: 25,
+    marginTop: 35,
   },
 
   qrFrame: {
-    width: 230,
-    height: 230,
+    width: 250,
+    height: 250,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 100,
   },
 
   qrCorner: {
@@ -1835,17 +1871,17 @@ const styles = StyleSheet.create({
   qrHint: {
     fontFamily: 'Inter_600SemiBold',
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 15,
-    marginTop: 22,
+    lineHeight: 20,
+    marginTop: 25,
   },
 
   permissionCard: {
     width: '100%',
     backgroundColor: '#DADADA',
     borderRadius: 8,
-    padding: 18,
+    padding: 20,
     alignItems: 'center',
     elevation: 4,
   },
@@ -1863,15 +1899,16 @@ const styles = StyleSheet.create({
   qrResultCenter: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: 28,
+    paddingTop: 25,
   },
 
   qrCard: {
     backgroundColor: '#DADADA',
     borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingTop: 18,
-    paddingBottom: 16,
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    paddingBottom: 18,
     alignItems: 'center',
     elevation: 6,
     borderWidth: 1,
@@ -1879,9 +1916,9 @@ const styles = StyleSheet.create({
   },
 
   qrAvatar: {
-    width: 43,
-    height: 43,
-    borderRadius: 25,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: '#BDBDBD',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1889,102 +1926,103 @@ const styles = StyleSheet.create({
 
   qrAvatarIcon: {
     color: '#333333',
-    fontSize: 23,
+    fontSize: 27,
   },
 
   qrName: {
     fontFamily: 'Inter_700Bold',
     color: '#222222',
-    fontSize: 14,
-    marginTop: 8,
+    fontSize: 17,
+    marginTop: 10,
+    textAlign: 'center',
   },
 
   qrYears: {
     fontFamily: 'Inter_400Regular',
     color: '#777777',
-    fontSize: 10,
-    marginTop: 2,
+    fontSize: 12,
+    marginTop: 4,
   },
 
   qrDetailsBox: {
     width: '100%',
     backgroundColor: '#FFFFFF',
     borderRadius: 6,
-    padding: 10,
-    marginTop: 12,
+    padding: 12,
+    marginTop: 15,
   },
 
   qrDetailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 9,
   },
 
   qrDetailLabel: {
     fontFamily: 'Inter_400Regular',
     color: '#555555',
-    fontSize: 9,
+    fontSize: 11,
   },
 
   qrDetailValue: {
     fontFamily: 'Inter_600SemiBold',
     color: '#222222',
-    fontSize: 9,
+    fontSize: 11,
   },
 
   qrExpiryBadge: {
     backgroundColor: '#DCE8F5',
     borderRadius: 4,
-    paddingVertical: 5,
+    paddingVertical: 7,
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: 5,
   },
 
   qrExpiryText: {
     fontFamily: 'Inter_500Medium',
     color: '#2E5FA8',
-    fontSize: 8,
+    fontSize: 10,
   },
 
   qrEpitaph: {
     fontFamily: 'Inter_400Regular',
     fontStyle: 'italic',
     color: '#333333',
-    fontSize: 10,
+    fontSize: 12,
     textAlign: 'center',
-    lineHeight: 15,
-    marginTop: 14,
+    lineHeight: 18,
+    marginTop: 15,
     paddingHorizontal: 6,
   },
 
   viewMapButton: {
     width: '100%',
-    height: 34,
+    height: 40,
     borderRadius: 6,
     backgroundColor: '#2E5FA8',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 14,
+    marginTop: 15,
   },
 
   viewMapText: {
     fontFamily: 'Inter_600SemiBold',
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 13,
   },
 
   qrLikingText: {
     fontFamily: 'Inter_400Regular',
     color: '#333333',
-    fontSize: 8,
+    fontSize: 10,
     marginTop: 14,
   },
 
   sendFeedbackPill: {
-    marginTop: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    marginTop: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#222222',
@@ -1993,14 +2031,14 @@ const styles = StyleSheet.create({
   sendFeedbackPillText: {
     fontFamily: 'Inter_500Medium',
     color: '#222222',
-    fontSize: 8,
+    fontSize: 10,
   },
 
   qrInvalidCard: {
     backgroundColor: '#DADADA',
     borderRadius: 8,
-    paddingHorizontal: 18,
-    paddingVertical: 18,
+    paddingHorizontal: 20,
+    paddingVertical: 22,
     alignItems: 'center',
     elevation: 6,
   },
@@ -2008,40 +2046,40 @@ const styles = StyleSheet.create({
   qrInvalidTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#222222',
-    fontSize: 13,
-    marginBottom: 6,
+    fontSize: 17,
+    marginBottom: 8,
   },
 
   qrInvalidText: {
     fontFamily: 'Inter_400Regular',
     color: '#333333',
-    fontSize: 10,
+    fontSize: 13,
     textAlign: 'center',
-    lineHeight: 16,
+    lineHeight: 20,
   },
 
   qrScannedText: {
     fontFamily: 'Inter_400Regular',
     color: '#777777',
-    fontSize: 8,
+    fontSize: 11,
     textAlign: 'center',
     marginTop: 8,
   },
 
   scanAgainButton: {
     width: '100%',
-    height: 39,
+    height: 44,
     borderRadius: 9,
     backgroundColor: '#104C36',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 18,
   },
 
   scanAgainText: {
     fontFamily: 'Inter_600SemiBold',
     color: '#F5F2B8',
-    fontSize: 11,
+    fontSize: 13,
   },
 
   // FEEDBACK
@@ -2051,25 +2089,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
-  hillWhite: {
-    position: 'absolute',
-    bottom: -140,
-    left: '-35%',
-    width: '170%',
-    height: 340,
-    borderRadius: 220,
-    backgroundColor: '#EDEDED',
-  },
-
-  hillGreen: {
-    position: 'absolute',
-    bottom: -150,
-    right: '-45%',
-    width: '150%',
-    height: 330,
-    borderRadius: 220,
-    backgroundColor: '#3E8E2F',
-  },
 
   feedbackContent: {
     flex: 1,
@@ -2085,7 +2104,7 @@ const styles = StyleSheet.create({
   feedbackBanner: {
     backgroundColor: '#FF1F3D',
     borderRadius: 8,
-    height: 32,
+    height: 38,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 18,
@@ -2095,35 +2114,29 @@ const styles = StyleSheet.create({
   feedbackBannerText: {
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 13,
   },
 
   feedbackTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 55,
-  },
-
-  feedbackTitleBar: {
-    width: 2,
-    height: 14,
-    backgroundColor: '#FFFFFF',
-    marginRight: 4,
+    marginBottom: 40,
   },
 
   feedbackTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: 24,
     letterSpacing: 0.5,
   },
 
   feedbackCard: {
+    marginTop: 25,
     backgroundColor: '#DADADA',
     borderRadius: 10,
     paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 14,
+    paddingTop: 20,
+    paddingBottom: 18,
     alignItems: 'center',
     elevation: 6,
     borderWidth: 1,
@@ -2133,75 +2146,74 @@ const styles = StyleSheet.create({
   feedbackHeading: {
     fontFamily: 'Inter_700Bold',
     color: '#222222',
-    fontSize: 11,
+    fontSize: 24,
   },
 
   feedbackSubheading: {
     fontFamily: 'Inter_400Regular',
     color: '#555555',
-    fontSize: 8,
+    fontSize: 14,
     textAlign: 'center',
-    lineHeight: 12,
-    marginTop: 3,
+    lineHeight: 18,
+    marginTop: 5,
   },
 
   starRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 12,
+    marginTop: 15,
   },
 
   star: {
-    fontSize: 24,
+    fontSize: 40,
     color: '#F5A623',
-    marginHorizontal: 3,
+    marginHorizontal: 4,
   },
 
   starHint: {
     fontFamily: 'Inter_400Regular',
     color: '#555555',
-    fontSize: 7,
-    marginTop: 3,
+    fontSize: 10,
+    marginTop: 5,
   },
 
   feedbackLabel: {
     alignSelf: 'flex-start',
     fontFamily: 'Inter_400Regular',
     color: '#333333',
-    fontSize: 8,
-    marginTop: 12,
-    marginBottom: 4,
+    fontSize: 12,
+    marginTop: 15,
+    marginBottom: 6,
   },
 
   feedbackInput: {
     width: '100%',
-    height: 55,
+    height: 85,
     backgroundColor: '#FFFFFF',
     borderRadius: 6,
     borderWidth: 1,
     borderColor: '#BDBDBD',
-    paddingHorizontal: 8,
-    paddingTop: 6,
+    paddingHorizontal: 10,
+    paddingTop: 9,
     fontFamily: 'Inter_400Regular',
-    fontSize: 9,
+    fontSize: 12,
     color: '#222222',
   },
 
   feedbackSendButton: {
     width: '100%',
-    height: 28,
+    height: 40,
     borderRadius: 5,
     backgroundColor: '#669F43',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 12,
+    marginTop: 14,
   },
 
   feedbackCancel: {
     fontFamily: 'Inter_500Medium',
     color: '#222222',
-    fontSize: 9,
-    textDecorationLine: 'underline',
-    marginTop: 10,
+    fontSize: 12,
+    marginTop: 12,
   },
 });
