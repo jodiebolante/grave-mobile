@@ -1,4 +1,7 @@
-//in progress
+
+// IMPORTS
+import * as ImagePicker from 'expo-image-picker';
+import styles from './styles/AppStyles';
 import React, { useState } from 'react';
 
 import {
@@ -28,10 +31,12 @@ import {
   Inter_800ExtraBold,
 } from '@expo-google-fonts/inter';
 
+
 // IMAGE ASSETS
 const graveLogo = require('./assets/images/whitescale.png');
 const graveBackground = require('./assets/images/grave-background.png');
 const cemeteryPhoto = require('./assets/images/cemetery-photo.png');
+
 
 // SAMPLE RECORDS
 const sampleRecords = [
@@ -85,6 +90,7 @@ const sampleRecords = [
   },
 ];
 
+
 // REUSABLE INPUT
 const FormInput = ({
   label,
@@ -96,7 +102,6 @@ const FormInput = ({
 }) => (
   <View style={styles.inputGroup}>
     <Text style={styles.label}>{label}</Text>
-
     <TextInput
       style={styles.input}
       placeholder={placeholder}
@@ -109,6 +114,7 @@ const FormInput = ({
     />
   </View>
 );
+
 
 // REUSABLE BUTTON
 const MainButton = ({ title, onPress, color = 'navy' }) => (
@@ -124,6 +130,7 @@ const MainButton = ({ title, onPress, color = 'navy' }) => (
   </TouchableOpacity>
 );
 
+
 // REUSABLE BACKGROUND
 const Background = ({ children }) => (
   <ImageBackground
@@ -136,6 +143,7 @@ const Background = ({ children }) => (
   </ImageBackground>
 );
 
+
 // SEARCH RESULT ITEM
 const RecordItem = ({ record, onPress }) => (
   <TouchableOpacity
@@ -143,23 +151,15 @@ const RecordItem = ({ record, onPress }) => (
     onPress={onPress}
     activeOpacity={0.75}
   >
-    <Text style={styles.sectionLabel}>
-      SECTION {record.section}
-    </Text>
-
-    <Text style={styles.recordName}>
-      {record.name}
-    </Text>
-
+    <Text style={styles.sectionLabel}>SECTION {record.section}</Text>
+    <Text style={styles.recordName}>{record.name}</Text>
     <Text style={styles.recordDate}>
       {record.birthDate} - {record.deathDate}
     </Text>
-
-    <Text style={styles.recordPlot}>
-      Plot No. {record.plot}
-    </Text>
+    <Text style={styles.recordPlot}>Plot No. {record.plot}</Text>
   </TouchableOpacity>
 );
+
 
 // BOTTOM NAVIGATION
 const BottomNavigation = ({ active, onNavigate }) => {
@@ -201,6 +201,7 @@ const BottomNavigation = ({ active, onNavigate }) => {
   );
 };
 
+
 // QR RESULT BACKGROUND
 const QrResultBackground = ({ children }) => (
   <ImageBackground
@@ -214,6 +215,7 @@ const QrResultBackground = ({ children }) => (
   </ImageBackground>
 );
 
+
 // DETAIL ROW
 const QrDetailRow = ({ label, value }) => (
   <View style={styles.qrDetailRow}>
@@ -222,14 +224,19 @@ const QrDetailRow = ({ label, value }) => (
   </View>
 );
 
+
 // MAIN APP
 export default function App() {
   const [screen, setScreen] = useState('welcome');
 
+  // ACCOUNT STATES
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  // PROFILE PHOTO
+  const [profileImage, setProfileImage] = useState(null);
 
   // SEARCH STATES
   const [searchQuery, setSearchQuery] = useState('');
@@ -246,6 +253,11 @@ export default function App() {
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackSent, setFeedbackSent] = useState(false);
 
+  // PROFILE SETTINGS STATES
+  const [savedMemorials, setSavedMemorials] = useState([]);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+
   // LOAD FONTS
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -255,9 +267,44 @@ export default function App() {
     Inter_800ExtraBold,
   });
 
+  // CHANGE PROFILE PHOTO
+  const handleChangePhoto = async () => {
+    try {
+      const permissionResult =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permissionResult.granted) {
+        Alert.alert(
+          'Permission Required',
+          'Please allow access to your photo library to change your profile photo.',
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets?.length > 0) {
+        setProfileImage(result.assets[0].uri);
+      }
+    } catch (error) {
+      console.log('Image Picker Error:', error);
+      Alert.alert(
+        'Image Picker Error',
+        'Unable to open your photo library. Please try again.'
+      );
+    }
+  };
+
   if (!fontsLoaded) {
     return null;
   }
+
 
   // LOGIN
   const handleLogin = () => {
@@ -271,6 +318,7 @@ export default function App() {
 
     setScreen('dashboard');
   };
+
 
   // SIGN UP
   const handleSignup = () => {
@@ -298,6 +346,7 @@ export default function App() {
     setScreen('dashboard');
   };
 
+
   // SEARCH FILTER
   const filteredRecords = sampleRecords.filter((record) => {
     const search = searchQuery.trim().toLowerCase();
@@ -310,6 +359,7 @@ export default function App() {
     );
   });
 
+
   // OPEN QR SCANNER
   const openScanner = () => {
     setScanLocked(false);
@@ -317,6 +367,7 @@ export default function App() {
     setScannedData('');
     setScreen('qrScanner');
   };
+
 
   // QR SCAN HANDLER
   const handleBarcodeScanned = ({ data }) => {
@@ -348,6 +399,7 @@ export default function App() {
     }
   };
 
+
   // FEEDBACK
   const openFeedback = () => {
     setRating(0);
@@ -356,6 +408,81 @@ export default function App() {
     setScreen('feedback');
   };
 
+
+  // SAVE MEMORIAL
+  const handleSaveMemorial = (record) => {
+    const alreadySaved = savedMemorials.some(
+      (item) => item.id === record.id
+    );
+
+    if (alreadySaved) {
+      Alert.alert(
+        'Already Saved',
+        'This memorial is already saved.'
+      );
+      return;
+    }
+
+    setSavedMemorials((previous) => [...previous, record]);
+
+    Alert.alert(
+      'Saved',
+      'Memorial added to your saved list.'
+    );
+  };
+
+
+  // UPDATE PROFILE
+  const handleUpdateProfile = () => {
+    if (!fullName.trim() || !email.trim()) {
+      Alert.alert(
+        'Missing Information',
+        'Please complete all fields.'
+      );
+      return;
+    }
+
+    Alert.alert(
+      'Changes Saved',
+      'Your profile has been updated.'
+    );
+
+    setScreen('settings');
+  };
+
+
+  // CHANGE PASSWORD
+  const handleChangePassword = () => {
+    if (!newPassword.trim() || !confirmNewPassword.trim()) {
+      Alert.alert(
+        'Missing Information',
+        'Please complete both fields.'
+      );
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      Alert.alert(
+        'Password Error',
+        'Passwords do not match.'
+      );
+      return;
+    }
+
+    setPassword(newPassword);
+    setNewPassword('');
+    setConfirmNewPassword('');
+
+    Alert.alert(
+      'Changes Saved',
+      'Your password has been updated.'
+    );
+
+    setScreen('settings');
+  };
+
+
+  // SEND FEEDBACK
   const handleSendFeedback = () => {
     if (rating === 0) {
       Alert.alert(
@@ -375,6 +502,7 @@ export default function App() {
     }, 2000);
   };
 
+
   // BOTTOM NAVIGATION
   const handleNavigation = (destination) => {
     if (destination === 'home') {
@@ -390,12 +518,10 @@ export default function App() {
     } else if (destination === 'qr') {
       openScanner();
     } else if (destination === 'profile') {
-      Alert.alert(
-        'Profile',
-        'The profile screen will be implemented next.'
-      );
+      setScreen('settings');
     }
   };
+
 
   // SCREEN 1: WELCOME
   if (screen === 'welcome') {
@@ -430,6 +556,7 @@ export default function App() {
       </Background>
     );
   }
+
 
   // SCREEN 2: LOGIN
   if (screen === 'login') {
@@ -501,6 +628,7 @@ export default function App() {
       </Background>
     );
   }
+
 
   // SCREEN 3: SIGN UP
   if (screen === 'signup') {
@@ -589,6 +717,7 @@ export default function App() {
       </Background>
     );
   }
+
 
   // SCREEN 4: SEARCH RECORDS
   if (screen === 'searchRecords') {
@@ -687,8 +816,9 @@ export default function App() {
             {selectedRecord && (
               <View style={styles.detailsSheet}>
                 <View style={styles.detailsHeader}>
+                  {/* DECEASED PERSON'S AVATAR */}
                   <View style={styles.profileCircle}>
-                    <Text style={styles.profileIcon}>♙</Text>
+                    <Text style={styles.profileIconText}>♙</Text>
                   </View>
 
                   <View style={styles.detailsNameContainer}>
@@ -732,6 +862,15 @@ export default function App() {
                 </View>
 
                 <TouchableOpacity
+                  style={styles.saveMemorialButton}
+                  onPress={() => handleSaveMemorial(selectedRecord)}
+                >
+                  <Text style={styles.saveMemorialText}>
+                    ♡ Save Memorial
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
                   style={styles.closeDetailsButton}
                   onPress={() => setSelectedRecord(null)}
                 >
@@ -744,6 +883,7 @@ export default function App() {
       </Background>
     );
   }
+
 
   // SCREEN 5: QR SCANNER
   if (screen === 'qrScanner') {
@@ -758,7 +898,9 @@ export default function App() {
             <CameraView
               style={StyleSheet.absoluteFill}
               facing="back"
-              barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+              barcodeScannerSettings={{
+                barcodeTypes: ['qr'],
+              }}
               onBarcodeScanned={
                 scanLocked ? undefined : handleBarcodeScanned
               }
@@ -771,10 +913,16 @@ export default function App() {
             />
           )}
 
-          <View style={styles.qrOverlay} pointerEvents="none" />
+          <View
+            style={styles.qrOverlay}
+            pointerEvents="none"
+          />
 
           {cameraReady ? (
-            <View style={styles.qrContent} pointerEvents="none">
+            <View
+              style={styles.qrContent}
+              pointerEvents="none"
+            >
               <Text style={styles.qrTitle}>Scan QR code</Text>
 
               <View style={styles.qrFrame}>
@@ -824,6 +972,7 @@ export default function App() {
       </View>
     );
   }
+
 
   // SCREEN 6: QR VALID
   if (screen === 'qrValid' && scannedRecord) {
@@ -877,6 +1026,15 @@ export default function App() {
                 </Text>
               </TouchableOpacity>
 
+              <TouchableOpacity
+                style={styles.saveMemorialButton}
+                onPress={() => handleSaveMemorial(scannedRecord)}
+              >
+                <Text style={styles.saveMemorialText}>
+                  ♡ Save Memorial
+                </Text>
+              </TouchableOpacity>
+
               <Text style={styles.qrLikingText}>
                 Liking the app so far?
               </Text>
@@ -902,6 +1060,7 @@ export default function App() {
     );
   }
 
+
   // SCREEN 7: QR INVALID
   if (screen === 'qrInvalid') {
     return (
@@ -918,7 +1077,10 @@ export default function App() {
               </Text>
 
               {scannedData.length > 0 && (
-                <Text style={styles.qrScannedText} numberOfLines={2}>
+                <Text
+                  style={styles.qrScannedText}
+                  numberOfLines={2}
+                >
                   Scanned: {scannedData}
                 </Text>
               )}
@@ -944,13 +1106,15 @@ export default function App() {
     );
   }
 
+
   // SCREEN 8: FEEDBACK
   if (screen === 'feedback') {
     return (
-     <ImageBackground
-  source={require('./assets/images/grave-background.png')}
-  style={styles.feedbackScreen}
-  resizeMode="cover">
+      <ImageBackground
+        source={graveBackground}
+        style={styles.feedbackScreen}
+        resizeMode="cover"
+      >
         <StatusBar barStyle="light-content" />
 
         <KeyboardAvoidingView
@@ -963,15 +1127,14 @@ export default function App() {
             showsVerticalScrollIndicator={false}
           >
             {feedbackSent && (
-  <View style={styles.feedbackBanner}>
-    <Text style={styles.feedbackBannerText}>
-      Feedback Submitted
-    </Text>
-  </View>
-)}
+              <View style={styles.feedbackBanner}>
+                <Text style={styles.feedbackBannerText}>
+                  Feedback Submitted
+                </Text>
+              </View>
+            )}
 
             <View style={styles.feedbackTitleRow}>
-           
               <Text style={styles.feedbackTitle}>FEEDBACK</Text>
             </View>
 
@@ -1034,9 +1197,7 @@ export default function App() {
                 onPress={openScanner}
                 disabled={feedbackSent}
               >
-                <Text style={styles.feedbackCancel}>
-                  Cancel
-                </Text>
+                <Text style={styles.feedbackCancel}>Cancel</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -1046,10 +1207,315 @@ export default function App() {
           active="qr"
           onNavigate={handleNavigation}
         />
-          </ImageBackground>
+      </ImageBackground>
     );
   }
-  // SCREEN 9: DASHBOARD
+
+
+  // SCREEN 9: PROFILE SETTINGS
+  if (screen === 'settings') {
+    return (
+      <Background>
+        <View style={styles.settingsScreen}>
+          <ScrollView
+            contentContainerStyle={styles.settingsContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.settingsTitle}>PROFILE</Text>
+
+            <View style={styles.settingsFormCard}>
+              <View style={styles.profileHeader}>
+                {/* DISPLAY SELECTED PROFILE PHOTO */}
+                <View style={styles.settingsAvatar}>
+                  {profileImage ? (
+                    <Image
+                      source={{ uri: profileImage }}
+                      style={styles.profileImage}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Text style={styles.settingsAvatarIcon}>
+                      ♙
+                    </Text>
+                  )}
+                </View>
+
+                <Text style={styles.settingsName}>
+                  {fullName || 'Guest User'}
+                </Text>
+
+                <Text style={styles.settingsEmail}>
+                  {email || 'No email added'}
+                </Text>
+              </View>
+
+              <Text style={styles.settingsSectionLabel}>
+                ACCOUNT
+              </Text>
+
+              <TouchableOpacity
+                style={styles.settingsRow}
+                onPress={() => setScreen('editProfile')}
+              >
+                <Text style={styles.settingsRowIcon}>♙</Text>
+                <Text style={styles.settingsRowText}>
+                  Edit Account
+                </Text>
+                <Text style={styles.settingsArrow}>›</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.settingsRow}
+                onPress={() => setScreen('changePassword')}
+              >
+                <Text style={styles.settingsRowIcon}>♧</Text>
+                <Text style={styles.settingsRowText}>
+                  Change Password
+                </Text>
+                <Text style={styles.settingsArrow}>›</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.settingsRow}
+                onPress={() => setScreen('savedMemorials')}
+              >
+                <Text style={styles.settingsRowIcon}>▣</Text>
+                <Text style={styles.settingsRowText}>
+                  Saved Memorials
+                </Text>
+                <Text style={styles.settingsArrow}>›</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              style={styles.logoutButton}
+              onPress={() =>
+                Alert.alert(
+                  'Log Out',
+                  'Are you sure you want to log out of GRAVE?',
+                  [
+                    { text: 'Cancel', style: 'cancel' },
+                    {
+                      text: 'Log Out',
+                      style: 'destructive',
+                      onPress: () => setScreen('welcome'),
+                    },
+                  ]
+                )
+              }
+            >
+              <Text style={styles.logoutButtonText}>Log Out</Text>
+            </TouchableOpacity>
+          </ScrollView>
+
+          <BottomNavigation
+            active="profile"
+            onNavigate={handleNavigation}
+          />
+        </View>
+      </Background>
+    );
+  }
+
+
+  // SCREEN 10: EDIT ACCOUNT
+  if (screen === 'editProfile') {
+    return (
+      <Background>
+        <View style={styles.settingsScreen}>
+          <ScrollView
+            contentContainerStyle={styles.settingsFormContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            <Text style={styles.settingsTitle}>EDIT PROFILE</Text>
+
+            <TouchableOpacity
+              style={styles.settingsBack}
+              onPress={() => setScreen('settings')}
+            >
+              <Text style={styles.backText}>← Back</Text>
+            </TouchableOpacity>
+
+            <View style={styles.settingsFormCard}>
+              {/* CLICKABLE PROFILE PHOTO */}
+              <TouchableOpacity
+                style={styles.settingsAvatar}
+                activeOpacity={0.7}
+                onPress={handleChangePhoto}
+              >
+                {profileImage ? (
+                  <Image
+                    source={{ uri: profileImage }}
+                    style={styles.profileImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={styles.settingsAvatarIcon}>
+                    ♙
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              {/* CHANGE PHOTO BUTTON */}
+              <TouchableOpacity
+                onPress={handleChangePhoto}
+                activeOpacity={0.7}
+                style={styles.changePhotoTouchable}
+              >
+                <Text style={styles.changePhotoText}>
+                  Change photo
+                </Text>
+              </TouchableOpacity>
+
+              <FormInput
+                label="Full Name"
+                placeholder="Enter your full name"
+                value={fullName}
+                onChangeText={setFullName}
+              />
+
+              <FormInput
+                label="Email"
+                placeholder="example@email.com"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+              />
+
+              <FormInput
+                label="Mobile Number"
+                placeholder="09XX-XXX-XXXX"
+                keyboardType="phone-pad"
+              />
+
+              <MainButton
+                title="Save Changes"
+                color="green"
+                onPress={handleUpdateProfile}
+              />
+            </View>
+          </ScrollView>
+
+          <BottomNavigation
+            active="profile"
+            onNavigate={handleNavigation}
+          />
+        </View>
+      </Background>
+    );
+  }
+
+
+  // SCREEN 11: CHANGE PASSWORD
+  if (screen === 'changePassword') {
+    return (
+      <Background>
+        <View style={styles.settingsScreen}>
+          <ScrollView
+            contentContainerStyle={styles.settingsFormContent}
+            keyboardShouldPersistTaps="handled"
+          >
+            <Text style={styles.settingsTitle}>
+              CHANGE PASSWORD
+            </Text>
+
+            <TouchableOpacity
+              style={styles.settingsBack}
+              onPress={() => setScreen('settings')}
+            >
+              <Text style={styles.backText}>← Back</Text>
+            </TouchableOpacity>
+
+            <View style={styles.settingsFormCard}>
+              <FormInput
+                label="New Password"
+                placeholder="Enter new password"
+                value={newPassword}
+                onChangeText={setNewPassword}
+                secureTextEntry
+              />
+
+              <FormInput
+                label="Confirm Password"
+                placeholder="Confirm new password"
+                value={confirmNewPassword}
+                onChangeText={setConfirmNewPassword}
+                secureTextEntry
+              />
+
+              <MainButton
+                title="Save Changes"
+                color="green"
+                onPress={handleChangePassword}
+              />
+            </View>
+          </ScrollView>
+
+          <BottomNavigation
+            active="profile"
+            onNavigate={handleNavigation}
+          />
+        </View>
+      </Background>
+    );
+  }
+
+
+  // SCREEN 12: SAVED MEMORIALS
+  if (screen === 'savedMemorials') {
+    return (
+      <Background>
+        <View style={styles.searchScreen}>
+          <ScrollView
+            contentContainerStyle={styles.searchContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <Text style={styles.searchTitle}>SAVED MEMORIALS</Text>
+
+            <TouchableOpacity
+              style={styles.savedBack}
+              onPress={() => setScreen('settings')}
+            >
+              <Text style={styles.backText}>← Back</Text>
+            </TouchableOpacity>
+
+            {savedMemorials.length > 0 ? (
+              <View style={styles.resultsCard}>
+                {savedMemorials.map((record) => (
+                  <RecordItem
+                    key={record.id}
+                    record={record}
+                    onPress={() => {
+                      setSelectedRecord(record);
+                      setScreen('searchRecords');
+                    }}
+                  />
+                ))}
+              </View>
+            ) : (
+              <View style={styles.noRecordsCard}>
+                <Text style={styles.noRecordsTitle}>
+                  No Saved Memorials
+                </Text>
+
+                <Text style={styles.noRecordsText}>
+                  Memorials you save will appear here for easy access.
+                </Text>
+              </View>
+            )}
+          </ScrollView>
+
+          <BottomNavigation
+            active="profile"
+            onNavigate={handleNavigation}
+          />
+        </View>
+      </Background>
+    );
+  }
+
+
+  // SCREEN 13: DASHBOARD
   return (
     <Background>
       <ScrollView
@@ -1057,7 +1523,7 @@ export default function App() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.dashboardHeader}>
-          <Text style={styles.dashboardTitle}>DASHBOARD</Text>
+          <Text style={styles.dashboardTitle}>HOME</Text>
 
           <TouchableOpacity
             onPress={() => setScreen('welcome')}
@@ -1101,15 +1567,9 @@ export default function App() {
         <View style={styles.menuGrid}>
           <TouchableOpacity
             style={styles.menuCard}
-            onPress={() =>
-              Alert.alert(
-                'Profile',
-                'The profile screen will be implemented next.'
-              )
-            }
+            onPress={() => setScreen('settings')}
           >
             <Text style={styles.menuIcon}>♙</Text>
-
             <View>
               <Text style={styles.menuTitle}>Profile</Text>
               <Text style={styles.menuSubtitle}>Account Settings</Text>
@@ -1121,7 +1581,6 @@ export default function App() {
             onPress={openScanner}
           >
             <Text style={styles.menuIcon}>▦</Text>
-
             <View>
               <Text style={styles.menuTitle}>QR Code</Text>
               <Text style={styles.menuSubtitle}>
@@ -1140,7 +1599,6 @@ export default function App() {
             }
           >
             <Text style={styles.menuIcon}>◈</Text>
-
             <View>
               <Text style={styles.menuTitle}>Virtual Map</Text>
               <Text style={styles.menuSubtitle}>Cemetery Layout</Text>
@@ -1155,7 +1613,6 @@ export default function App() {
             }}
           >
             <Text style={styles.menuIcon}>⌕</Text>
-
             <View>
               <Text style={styles.menuTitle}>Search Records</Text>
               <Text style={styles.menuSubtitle}>
@@ -1178,1042 +1635,3 @@ export default function App() {
     </Background>
   );
 }
-
-// STYLES
-const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-
-  // WELCOME
-  welcomeContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 25,
-    paddingTop: '30%',
-    paddingBottom: '24%',
-  },
-
-  mainLogo: {
-    width: 700,
-    height: 400,
-  },
-
-  welcomeActions: {
-    width: '100%',
-    alignItems: 'center',
-  },
-
-  orContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    marginVertical: 18,
-  },
-
-  line: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#222222',
-  },
-
-  orText: {
-    fontFamily: 'Inter_600SemiBold',
-    marginHorizontal: 12,
-    color: '#111111',
-    fontSize: 14,
-  },
-
-  // BUTTONS
-  mainButton: {
-    width: '88%',
-    height: 49,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 9,
-    elevation: 4,
-  },
-
-  greenButton: {
-    backgroundColor: '#669F43',
-  },
-
-  navyButton: {
-    backgroundColor: '#1D1948',
-    alignSelf: 'center',
-  },
-
-  buttonText: {
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-    fontSize: 14,
-  },
-
-  // LOGIN AND SIGNUP
-  screenContainer: {
-    flex: 1,
-    paddingHorizontal: 25,
-    paddingTop: '11%',
-  },
-
-  smallLogo: {
-    width: 400,
-    height: 250,
-    alignSelf: 'center',
-  },
-
-  backButton: {
-    alignSelf: 'flex-end',
-    marginTop: 23,
-    marginBottom: 15,
-  },
-
-  backText: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-    fontSize: 16,
-  },
-
-  cardScroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingBottom: 200,
-  },
-
-  formCard: {
-    backgroundColor: '#DADADA',
-    borderRadius: 16,
-    padding: 22,
-    elevation: 6,
-    borderWidth: 1,
-    borderColor: '#BBBBBB',
-  },
-
-  cardTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#201D4B',
-    fontSize: 20,
-    textAlign: 'center',
-  },
-
-  cardSubtitle: {
-    fontFamily: 'Inter_400Regular',
-    color: '#29264F',
-    fontSize: 13,
-    textAlign: 'center',
-    marginTop: 4,
-  },
-
-  formFields: {
-    marginTop: 34,
-  },
-
-  signupFields: {
-    marginTop: 25,
-  },
-
-  inputGroup: {
-    marginBottom: 19,
-  },
-
-  label: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#201D4B',
-    fontSize: 13,
-    marginBottom: 7,
-  },
-
-  input: {
-    fontFamily: 'Inter_400Regular',
-    height: 44,
-    borderWidth: 1,
-    borderColor: '#BDBDBD',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
-    color: '#222222',
-    backgroundColor: '#DADADA',
-  },
-
-  linkContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 24,
-  },
-
-  linkText: {
-    fontFamily: 'Inter_400Regular',
-    color: '#222222',
-    fontSize: 12,
-  },
-
-  link: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#201D4B',
-    fontSize: 12,
-  },
-
-  // DASHBOARD
-  dashboardContainer: {
-    paddingHorizontal: 18,
-    paddingTop: 45,
-    paddingBottom: 30,
-  },
-
-  dashboardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-
-  dashboardTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-    fontSize: 24,
-    letterSpacing: 1,
-  },
-
-  aboutCard: {
-    marginTop: 25,
-    backgroundColor: '#DADADA',
-    borderRadius: 12,
-    padding: 20,
-    elevation: 5,
-    borderWidth: 1,
-    borderColor: '#BBBBBB',
-  },
-
-  aboutTitle: {
-    fontFamily: 'Inter_700Bold',
-    textAlign: 'center',
-    color: '#201D4B',
-    fontSize: 24,
-    marginBottom: 10,
-  },
-
-  aboutDescription: {
-    fontFamily: 'Inter_400Regular',
-    color: '#252525',
-    fontSize: 14,
-    lineHeight: 21,
-    marginBottom: 12,
-  },
-
-  cemeteryPhoto: {
-    width: '100%',
-    height: 90,
-    borderRadius: 9,
-    marginBottom: 10,
-  },
-
-  howTitle: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 23,
-    color: '#222222',
-    marginBottom: 5,
-  },
-
-  howText: {
-    fontFamily: 'Inter_400Regular',
-    color: '#222222',
-    fontSize: 13,
-    lineHeight: 21,
-  },
-
-  rememberText: {
-    fontFamily: 'Inter_400Regular',
-    textAlign: 'center',
-    color: '#222222',
-    fontSize: 12,
-    fontStyle: 'italic',
-    marginTop: 15,
-  },
-
-  menuGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginTop: 22,
-  },
-
-  menuCard: {
-    width: '48%',
-    minHeight: 75,
-    backgroundColor: '#DADADA',
-    borderRadius: 9,
-    padding: 14,
-    marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: '#BBBBBB',
-  },
-
-  menuIcon: {
-    color: '#201D4B',
-    fontSize: 24,
-    marginRight: 8,
-  },
-
-  menuTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#201D4B',
-    fontSize: 14,
-  },
-
-  menuSubtitle: {
-    fontFamily: 'Inter_400Regular',
-    color: '#333333',
-    fontSize: 10,
-    marginTop: 3,
-  },
-
-  dashboardQuestion: {
-    fontFamily: 'Inter_600SemiBold',
-    textAlign: 'center',
-    color: '#000000',
-    fontSize: 12,
-    marginTop: 5,
-  },
-
-  dashboardLogo: {
-    width: 400,
-    height: 185,
-    alignSelf: 'center',
-    marginTop: 22,
-  },
-
-  // SEARCH RECORDS
-  searchScreen: {
-    flex: 1,
-  },
-
-  searchScroll: {
-    flex: 1,
-  },
-
-  searchContent: {
-    paddingHorizontal: 24,
-    paddingTop: 45,
-    paddingBottom: 35,
-    minHeight: '100%',
-  },
-
-  searchHeader: {
-    marginBottom: 25,
-  },
-
-  searchTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-    fontSize: 20,
-    letterSpacing: 0.5,
-  },
-
-  searchBar: {
-    height: 48,
-    backgroundColor: '#DADADA',
-    borderRadius: 25,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 15,
-    elevation: 3,
-    marginBottom: 20,
-  },
-
-  searchInput: {
-    flex: 1,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 14,
-    color: '#222222',
-    height: '100%',
-  },
-
-  searchIcon: {
-    fontSize: 24,
-    color: '#222222',
-    marginLeft: 5,
-  },
-
-  resultsCard: {
-    backgroundColor: '#DADADA',
-    borderRadius: 8,
-    overflow: 'hidden',
-    elevation: 4,
-  },
-
-  resultsCount: {
-    fontFamily: 'Inter_400Regular',
-    color: '#777777',
-    fontSize: 12,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: 7,
-  },
-
-  recordItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    backgroundColor: '#DADADA',
-    borderBottomWidth: 1,
-    borderBottomColor: '#BBBBBB',
-  },
-
-  sectionLabel: {
-    fontFamily: 'Inter_400Regular',
-    color: '#888888',
-    fontSize: 11,
-    marginBottom: 4,
-  },
-
-  recordName: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#222222',
-    fontSize: 14,
-  },
-
-  recordDate: {
-    fontFamily: 'Inter_400Regular',
-    color: '#555555',
-    fontSize: 11,
-    marginTop: 4,
-  },
-
-  recordPlot: {
-    fontFamily: 'Inter_400Regular',
-    color: '#555555',
-    fontSize: 11,
-    marginTop: 3,
-  },
-
-  noRecordsCard: {
-    backgroundColor: '#DADADA',
-    borderRadius: 8,
-    padding: 20,
-    alignItems: 'center',
-    marginTop: 25,
-    elevation: 4,
-  },
-
-  noRecordsTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#222222',
-    fontSize: 17,
-    marginBottom: 9,
-  },
-
-  noRecordsText: {
-    fontFamily: 'Inter_400Regular',
-    color: '#333333',
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-
-  noRecordsDivider: {
-    height: 1,
-    backgroundColor: '#AAAAAA',
-    width: '75%',
-    marginVertical: 15,
-  },
-
-  scanButton: {
-    width: '100%',
-    height: 44,
-    borderRadius: 9,
-    backgroundColor: '#104C36',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  scanButtonText: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-    fontSize: 13,
-  },
-
-  // BOTTOM NAVIGATION
-  bottomNav: {
-    height: 68,
-    width: '100%',
-    backgroundColor: '#104C36',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-  },
-
-  navItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-  },
-
-  navIconContainer: {
-    width: 42,
-    height: 42,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  activeNavIcon: {
-    backgroundColor: '#DADADA',
-  },
-
-  navIcon: {
-    fontSize: 25,
-    color: '#FFFFFF',
-  },
-
-  activeNavIconText: {
-    color: '#104C36',
-  },
-
-  // RECORD DETAILS MODAL
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-
-  modalBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-  },
-
-  detailsSheet: {
-    backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 30,
-    minHeight: 330,
-  },
-
-  detailsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-
-  profileCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 25,
-    backgroundColor: '#BDBDBD',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  profileIcon: {
-    color: '#333333',
-    fontSize: 25,
-  },
-
-  detailsNameContainer: {
-    marginLeft: 12,
-    flex: 1,
-  },
-
-  detailsName: {
-    fontFamily: 'Inter_700Bold',
-    fontSize: 15,
-    color: '#222222',
-  },
-
-  detailsDate: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    color: '#777777',
-    marginTop: 3,
-  },
-
-  detailsFields: {
-    marginTop: 3,
-  },
-
-  detailGroup: {
-    marginBottom: 12,
-  },
-
-  detailLabel: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#222222',
-    fontSize: 12,
-    marginBottom: 5,
-  },
-
-  detailValueBox: {
-    height: 40,
-    borderWidth: 1,
-    borderColor: '#D0D0D0',
-    borderRadius: 8,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-  },
-
-  detailValue: {
-    fontFamily: 'Inter_400Regular',
-    fontSize: 13,
-    color: '#333333',
-  },
-
-  closeDetailsButton: {
-    backgroundColor: '#104C36',
-    height: 44,
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 5,
-  },
-
-  closeDetailsText: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-    fontSize: 13,
-  },
-
-  // QR SCANNER
-  qrScreen: {
-    flex: 1,
-    backgroundColor: '#000000',
-  },
-
-  qrArea: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-
-  qrOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(16,76,54,0.55)',
-  },
-
-  qrContent: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 40,
-  },
-
-  qrTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-    fontSize: 20,
-    marginBottom: 25,
-    marginTop: 35,
-  },
-
-  qrFrame: {
-    width: 250,
-    height: 250,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 100,
-  },
-
-  qrCorner: {
-    position: 'absolute',
-    width: 46,
-    height: 46,
-    borderColor: '#FFFFFF',
-  },
-
-  cornerTopLeft: {
-    top: 0,
-    left: 0,
-    borderTopWidth: 4,
-    borderLeftWidth: 4,
-    borderTopLeftRadius: 16,
-  },
-
-  cornerTopRight: {
-    top: 0,
-    right: 0,
-    borderTopWidth: 4,
-    borderRightWidth: 4,
-    borderTopRightRadius: 16,
-  },
-
-  cornerBottomLeft: {
-    bottom: 0,
-    left: 0,
-    borderBottomWidth: 4,
-    borderLeftWidth: 4,
-    borderBottomLeftRadius: 16,
-  },
-
-  cornerBottomRight: {
-    bottom: 0,
-    right: 0,
-    borderBottomWidth: 4,
-    borderRightWidth: 4,
-    borderBottomRightRadius: 16,
-  },
-
-  qrScanLine: {
-    width: '85%',
-    height: 2,
-    backgroundColor: '#FFFFFF',
-    opacity: 0.85,
-  },
-
-  qrHint: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginTop: 25,
-  },
-
-  permissionCard: {
-    width: '100%',
-    backgroundColor: '#DADADA',
-    borderRadius: 8,
-    padding: 20,
-    alignItems: 'center',
-    elevation: 4,
-  },
-
-  // QR RESULT SCREENS
-  qrDim: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(16,76,54,0.7)',
-  },
-
-  qrResultScreen: {
-    flex: 1,
-  },
-
-  qrResultCenter: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingTop: 25,
-  },
-
-  qrCard: {
-    backgroundColor: '#DADADA',
-    borderRadius: 12,
-    paddingHorizontal: 18,
-    paddingTop: 20,
-    paddingBottom: 18,
-    alignItems: 'center',
-    elevation: 6,
-    borderWidth: 1,
-    borderColor: '#BBBBBB',
-  },
-
-  qrAvatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#BDBDBD',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  qrAvatarIcon: {
-    color: '#333333',
-    fontSize: 27,
-  },
-
-  qrName: {
-    fontFamily: 'Inter_700Bold',
-    color: '#222222',
-    fontSize: 17,
-    marginTop: 10,
-    textAlign: 'center',
-  },
-
-  qrYears: {
-    fontFamily: 'Inter_400Regular',
-    color: '#777777',
-    fontSize: 12,
-    marginTop: 4,
-  },
-
-  qrDetailsBox: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 6,
-    padding: 12,
-    marginTop: 15,
-  },
-
-  qrDetailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 9,
-  },
-
-  qrDetailLabel: {
-    fontFamily: 'Inter_400Regular',
-    color: '#555555',
-    fontSize: 11,
-  },
-
-  qrDetailValue: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#222222',
-    fontSize: 11,
-  },
-
-  qrExpiryBadge: {
-    backgroundColor: '#DCE8F5',
-    borderRadius: 4,
-    paddingVertical: 7,
-    alignItems: 'center',
-    marginTop: 5,
-  },
-
-  qrExpiryText: {
-    fontFamily: 'Inter_500Medium',
-    color: '#2E5FA8',
-    fontSize: 10,
-  },
-
-  qrEpitaph: {
-    fontFamily: 'Inter_400Regular',
-    fontStyle: 'italic',
-    color: '#333333',
-    fontSize: 12,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginTop: 15,
-    paddingHorizontal: 6,
-  },
-
-  viewMapButton: {
-    width: '100%',
-    height: 40,
-    borderRadius: 6,
-    backgroundColor: '#2E5FA8',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 15,
-  },
-
-  viewMapText: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#FFFFFF',
-    fontSize: 13,
-  },
-
-  qrLikingText: {
-    fontFamily: 'Inter_400Regular',
-    color: '#333333',
-    fontSize: 10,
-    marginTop: 14,
-  },
-
-  sendFeedbackPill: {
-    marginTop: 7,
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#222222',
-  },
-
-  sendFeedbackPillText: {
-    fontFamily: 'Inter_500Medium',
-    color: '#222222',
-    fontSize: 10,
-  },
-
-  qrInvalidCard: {
-    backgroundColor: '#DADADA',
-    borderRadius: 8,
-    paddingHorizontal: 20,
-    paddingVertical: 22,
-    alignItems: 'center',
-    elevation: 6,
-  },
-
-  qrInvalidTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#222222',
-    fontSize: 17,
-    marginBottom: 8,
-  },
-
-  qrInvalidText: {
-    fontFamily: 'Inter_400Regular',
-    color: '#333333',
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-
-  qrScannedText: {
-    fontFamily: 'Inter_400Regular',
-    color: '#777777',
-    fontSize: 11,
-    textAlign: 'center',
-    marginTop: 8,
-  },
-
-  scanAgainButton: {
-    width: '100%',
-    height: 44,
-    borderRadius: 9,
-    backgroundColor: '#104C36',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 18,
-  },
-
-  scanAgainText: {
-    fontFamily: 'Inter_600SemiBold',
-    color: '#F5F2B8',
-    fontSize: 13,
-  },
-
-  // FEEDBACK
-  feedbackScreen: {
-    flex: 1,
-    backgroundColor: '#2B6CB5',
-    overflow: 'hidden',
-  },
-
-
-  feedbackContent: {
-    flex: 1,
-  },
-
-  feedbackScroll: {
-    flexGrow: 1,
-    paddingHorizontal: 18,
-    paddingTop: 45,
-    paddingBottom: 30,
-  },
-
-  feedbackBanner: {
-    backgroundColor: '#FF1F3D',
-    borderRadius: 8,
-    height: 38,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 18,
-    elevation: 4,
-  },
-
-  feedbackBannerText: {
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-    fontSize: 13,
-  },
-
-  feedbackTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 40,
-  },
-
-  feedbackTitle: {
-    fontFamily: 'Inter_700Bold',
-    color: '#FFFFFF',
-    fontSize: 24,
-    letterSpacing: 0.5,
-  },
-
-  feedbackCard: {
-    marginTop: 25,
-    backgroundColor: '#DADADA',
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingTop: 20,
-    paddingBottom: 18,
-    alignItems: 'center',
-    elevation: 6,
-    borderWidth: 1,
-    borderColor: '#BBBBBB',
-  },
-
-  feedbackHeading: {
-    fontFamily: 'Inter_700Bold',
-    color: '#222222',
-    fontSize: 24,
-  },
-
-  feedbackSubheading: {
-    fontFamily: 'Inter_400Regular',
-    color: '#555555',
-    fontSize: 14,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginTop: 5,
-  },
-
-  starRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 15,
-  },
-
-  star: {
-    fontSize: 40,
-    color: '#F5A623',
-    marginHorizontal: 4,
-  },
-
-  starHint: {
-    fontFamily: 'Inter_400Regular',
-    color: '#555555',
-    fontSize: 10,
-    marginTop: 5,
-  },
-
-  feedbackLabel: {
-    alignSelf: 'flex-start',
-    fontFamily: 'Inter_400Regular',
-    color: '#333333',
-    fontSize: 12,
-    marginTop: 15,
-    marginBottom: 6,
-  },
-
-  feedbackInput: {
-    width: '100%',
-    height: 85,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#BDBDBD',
-    paddingHorizontal: 10,
-    paddingTop: 9,
-    fontFamily: 'Inter_400Regular',
-    fontSize: 12,
-    color: '#222222',
-  },
-
-  feedbackSendButton: {
-    width: '100%',
-    height: 40,
-    borderRadius: 5,
-    backgroundColor: '#669F43',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 14,
-  },
-
-  feedbackCancel: {
-    fontFamily: 'Inter_500Medium',
-    color: '#222222',
-    fontSize: 12,
-    marginTop: 12,
-  },
-});

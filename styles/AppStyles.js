@@ -1,0 +1,1216 @@
+
+import { StyleSheet } from 'react-native';
+// STYLES
+const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
+
+  // WELCOME
+  welcomeContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 25,
+    paddingTop: '30%',
+    paddingBottom: '24%',
+  },
+
+  mainLogo: {
+    width: 700,
+    height: 400,
+  },
+
+  welcomeActions: {
+    width: '100%',
+    alignItems: 'center',
+  },
+
+  orContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    marginVertical: 18,
+  },
+
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#222222',
+  },
+
+  orText: {
+    fontFamily: 'Inter_600SemiBold',
+    marginHorizontal: 12,
+    color: '#111111',
+    fontSize: 14,
+  },
+
+  // BUTTONS
+  mainButton: {
+    width: '88%',
+    height: 49,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 9,
+    elevation: 4,
+  },
+
+  greenButton: {
+    backgroundColor: '#669F43',
+  },
+
+  navyButton: {
+    backgroundColor: '#1D1948',
+    alignSelf: 'center',
+  },
+
+  buttonText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 14,
+  },
+
+  // LOGIN AND SIGNUP
+  screenContainer: {
+    flex: 1,
+    paddingHorizontal: 25,
+    paddingTop: '11%',
+  },
+
+  smallLogo: {
+    width: 400,
+    height: 250,
+    alignSelf: 'center',
+  },
+
+  backButton: {
+    alignSelf: 'flex-end',
+    marginTop: 23,
+    marginBottom: 15,
+  },
+
+  backText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+    fontSize: 16,
+  },
+
+  cardScroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingBottom: 200,
+  },
+
+  formCard: {
+    backgroundColor: '#DADADA',
+    borderRadius: 16,
+    padding: 22,
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#BBBBBB',
+  },
+
+  cardTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#201D4B',
+    fontSize: 20,
+    textAlign: 'center',
+  },
+
+  cardSubtitle: {
+    fontFamily: 'Inter_400Regular',
+    color: '#29264F',
+    fontSize: 13,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+
+  formFields: {
+    marginTop: 34,
+  },
+
+  signupFields: {
+    marginTop: 25,
+  },
+
+  inputGroup: {
+    marginBottom: 19,
+  },
+
+  label: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#201D4B',
+    fontSize: 13,
+    marginBottom: 7,
+  },
+
+  input: {
+    fontFamily: 'Inter_400Regular',
+    height: 44,
+    borderWidth: 1,
+    borderColor: '#BDBDBD',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    fontSize: 14,
+    color: '#222222',
+    backgroundColor: '#DADADA',
+  },
+
+  linkContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 24,
+  },
+
+  linkText: {
+    fontFamily: 'Inter_400Regular',
+    color: '#222222',
+    fontSize: 12,
+  },
+
+  link: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#201D4B',
+    fontSize: 12,
+  },
+
+  // DASHBOARD
+  dashboardContainer: {
+    paddingHorizontal: 18,
+    paddingTop: 45,
+    paddingBottom: 30,
+  },
+
+  dashboardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+
+  dashboardTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 24,
+    letterSpacing: 1,
+  },
+
+  aboutCard: {
+    marginTop: 25,
+    backgroundColor: '#DADADA',
+    borderRadius: 12,
+    padding: 20,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: '#BBBBBB',
+  },
+
+  aboutTitle: {
+    fontFamily: 'Inter_700Bold',
+    textAlign: 'center',
+    color: '#201D4B',
+    fontSize: 24,
+    marginBottom: 10,
+  },
+
+  aboutDescription: {
+    fontFamily: 'Inter_400Regular',
+    color: '#252525',
+    fontSize: 14,
+    lineHeight: 21,
+    marginBottom: 12,
+  },
+
+  cemeteryPhoto: {
+    width: '100%',
+    height: 90,
+    borderRadius: 9,
+    marginBottom: 10,
+  },
+
+  howTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 23,
+    color: '#222222',
+    marginBottom: 5,
+  },
+
+  howText: {
+    fontFamily: 'Inter_400Regular',
+    color: '#222222',
+    fontSize: 13,
+    lineHeight: 21,
+  },
+
+  rememberText: {
+    fontFamily: 'Inter_400Regular',
+    textAlign: 'center',
+    color: '#222222',
+    fontSize: 12,
+    fontStyle: 'italic',
+    marginTop: 15,
+  },
+
+  menuGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginTop: 22,
+  },
+
+  menuCard: {
+    width: '48%',
+    minHeight: 75,
+    backgroundColor: '#DADADA',
+    borderRadius: 9,
+    padding: 14,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#BBBBBB',
+  },
+
+  menuIcon: {
+    color: '#201D4B',
+    fontSize: 24,
+    marginRight: 8,
+  },
+
+  menuTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#201D4B',
+    fontSize: 14,
+  },
+
+  menuSubtitle: {
+    fontFamily: 'Inter_400Regular',
+    color: '#333333',
+    fontSize: 10,
+    marginTop: 3,
+  },
+
+  dashboardQuestion: {
+    fontFamily: 'Inter_600SemiBold',
+    textAlign: 'center',
+    color: '#000000',
+    fontSize: 12,
+    marginTop: 5,
+  },
+
+  dashboardLogo: {
+    width: 400,
+    height: 185,
+    alignSelf: 'center',
+    marginTop: 22,
+  },
+
+  // SEARCH RECORDS
+  searchScreen: {
+    flex: 1,
+  },
+
+  searchScroll: {
+    flex: 1,
+  },
+
+  searchContent: {
+    paddingHorizontal: 24,
+    paddingTop: 45,
+    paddingBottom: 35,
+    minHeight: '100%',
+  },
+
+  searchHeader: {
+    marginBottom: 25,
+  },
+
+  searchTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 20,
+    letterSpacing: 0.5,
+  },
+
+  searchBar: {
+    height: 48,
+    backgroundColor: '#DADADA',
+    borderRadius: 25,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    elevation: 3,
+    marginBottom: 20,
+  },
+
+  searchInput: {
+    flex: 1,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 14,
+    color: '#222222',
+    height: '100%',
+  },
+
+  searchIcon: {
+    fontSize: 24,
+    color: '#222222',
+    marginLeft: 5,
+  },
+
+  resultsCard: {
+    backgroundColor: '#DADADA',
+    borderRadius: 8,
+    overflow: 'hidden',
+    elevation: 4,
+  },
+
+  resultsCount: {
+    fontFamily: 'Inter_400Regular',
+    color: '#777777',
+    fontSize: 12,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 7,
+  },
+
+  recordItem: {
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+    backgroundColor: '#DADADA',
+    borderBottomWidth: 1,
+    borderBottomColor: '#BBBBBB',
+  },
+
+  sectionLabel: {
+    fontFamily: 'Inter_400Regular',
+    color: '#888888',
+    fontSize: 11,
+    marginBottom: 4,
+  },
+
+  recordName: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#222222',
+    fontSize: 14,
+  },
+
+  recordDate: {
+    fontFamily: 'Inter_400Regular',
+    color: '#555555',
+    fontSize: 11,
+    marginTop: 4,
+  },
+
+  recordPlot: {
+    fontFamily: 'Inter_400Regular',
+    color: '#555555',
+    fontSize: 11,
+    marginTop: 3,
+  },
+
+  noRecordsCard: {
+    backgroundColor: '#DADADA',
+    borderRadius: 8,
+    padding: 20,
+    alignItems: 'center',
+    marginTop: 25,
+    elevation: 4,
+  },
+
+  noRecordsTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#222222',
+    fontSize: 17,
+    marginBottom: 9,
+  },
+
+  noRecordsText: {
+    fontFamily: 'Inter_400Regular',
+    color: '#333333',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+
+  noRecordsDivider: {
+    height: 1,
+    backgroundColor: '#AAAAAA',
+    width: '75%',
+    marginVertical: 15,
+  },
+
+  scanButton: {
+    width: '100%',
+    height: 44,
+    borderRadius: 9,
+    backgroundColor: '#104C36',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  scanButtonText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
+
+  // BOTTOM NAVIGATION
+  bottomNav: {
+    height: 68,
+    width: '100%',
+    backgroundColor: '#104C36',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+
+  navItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+  },
+
+  navIconContainer: {
+    width: 42,
+    height: 42,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  activeNavIcon: {
+    backgroundColor: '#DADADA',
+  },
+
+  navIcon: {
+    fontSize: 25,
+    color: '#FFFFFF',
+  },
+
+  activeNavIconText: {
+    color: '#104C36',
+  },
+
+  // RECORD DETAILS MODAL
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+
+  detailsSheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 30,
+    minHeight: 330,
+  },
+
+  detailsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+
+  profileCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 25,
+    backgroundColor: '#BDBDBD',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  profileIcon: {
+    color: '#333333',
+    fontSize: 25,
+  },
+
+  detailsNameContainer: {
+    marginLeft: 12,
+    flex: 1,
+  },
+
+  detailsName: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 15,
+    color: '#222222',
+  },
+
+  detailsDate: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    color: '#777777',
+    marginTop: 3,
+  },
+
+  detailsFields: {
+    marginTop: 3,
+  },
+
+  detailGroup: {
+    marginBottom: 12,
+  },
+
+  detailLabel: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#222222',
+    fontSize: 12,
+    marginBottom: 5,
+  },
+
+  detailValueBox: {
+    height: 40,
+    borderWidth: 1,
+    borderColor: '#D0D0D0',
+    borderRadius: 8,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+
+  detailValue: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    color: '#333333',
+  },
+
+  closeDetailsButton: {
+    backgroundColor: '#104C36',
+    height: 44,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+
+  closeDetailsText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
+
+  // QR SCANNER
+  qrScreen: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+
+  qrArea: {
+    flex: 1,
+    overflow: 'hidden',
+  },
+
+  qrOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(16,76,54,0.55)',
+  },
+
+  qrContent: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 40,
+  },
+
+  qrTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 20,
+    marginBottom: 25,
+    marginTop: 35,
+  },
+
+  qrFrame: {
+    width: 250,
+    height: 250,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 100,
+  },
+
+  qrCorner: {
+    position: 'absolute',
+    width: 46,
+    height: 46,
+    borderColor: '#FFFFFF',
+  },
+
+  cornerTopLeft: {
+    top: 0,
+    left: 0,
+    borderTopWidth: 4,
+    borderLeftWidth: 4,
+    borderTopLeftRadius: 16,
+  },
+
+  cornerTopRight: {
+    top: 0,
+    right: 0,
+    borderTopWidth: 4,
+    borderRightWidth: 4,
+    borderTopRightRadius: 16,
+  },
+
+  cornerBottomLeft: {
+    bottom: 0,
+    left: 0,
+    borderBottomWidth: 4,
+    borderLeftWidth: 4,
+    borderBottomLeftRadius: 16,
+  },
+
+  cornerBottomRight: {
+    bottom: 0,
+    right: 0,
+    borderBottomWidth: 4,
+    borderRightWidth: 4,
+    borderBottomRightRadius: 16,
+  },
+
+  qrScanLine: {
+    width: '85%',
+    height: 2,
+    backgroundColor: '#FFFFFF',
+    opacity: 0.85,
+  },
+
+  qrHint: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 20,
+    marginTop: 25,
+  },
+
+  permissionCard: {
+    width: '100%',
+    backgroundColor: '#DADADA',
+    borderRadius: 8,
+    padding: 20,
+    alignItems: 'center',
+    elevation: 4,
+  },
+
+  // QR RESULT SCREENS
+  qrDim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(16,76,54,0.7)',
+  },
+
+  qrResultScreen: {
+    flex: 1,
+  },
+
+  qrResultCenter: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    paddingTop: 25,
+  },
+
+  qrCard: {
+    backgroundColor: '#DADADA',
+    borderRadius: 12,
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    paddingBottom: 18,
+    alignItems: 'center',
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#BBBBBB',
+  },
+
+  qrAvatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: '#BDBDBD',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  qrAvatarIcon: {
+    color: '#333333',
+    fontSize: 27,
+  },
+
+  qrName: {
+    fontFamily: 'Inter_700Bold',
+    color: '#222222',
+    fontSize: 17,
+    marginTop: 10,
+    textAlign: 'center',
+  },
+
+  qrYears: {
+    fontFamily: 'Inter_400Regular',
+    color: '#777777',
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  qrDetailsBox: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 6,
+    padding: 12,
+    marginTop: 15,
+  },
+
+  qrDetailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 9,
+  },
+
+  qrDetailLabel: {
+    fontFamily: 'Inter_400Regular',
+    color: '#555555',
+    fontSize: 11,
+  },
+
+  qrDetailValue: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#222222',
+    fontSize: 11,
+  },
+
+  qrExpiryBadge: {
+    backgroundColor: '#DCE8F5',
+    borderRadius: 4,
+    paddingVertical: 7,
+    alignItems: 'center',
+    marginTop: 5,
+  },
+
+  qrExpiryText: {
+    fontFamily: 'Inter_500Medium',
+    color: '#2E5FA8',
+    fontSize: 10,
+  },
+
+  qrEpitaph: {
+    fontFamily: 'Inter_400Regular',
+    fontStyle: 'italic',
+    color: '#333333',
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 15,
+    paddingHorizontal: 6,
+  },
+
+  viewMapButton: {
+    width: '100%',
+    height: 40,
+    borderRadius: 6,
+    backgroundColor: '#2E5FA8',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 15,
+  },
+
+  viewMapText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
+
+  qrLikingText: {
+    fontFamily: 'Inter_400Regular',
+    color: '#333333',
+    fontSize: 10,
+    marginTop: 14,
+  },
+
+  sendFeedbackPill: {
+    marginTop: 7,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#222222',
+  },
+
+  sendFeedbackPillText: {
+    fontFamily: 'Inter_500Medium',
+    color: '#222222',
+    fontSize: 10,
+  },
+
+  qrInvalidCard: {
+    backgroundColor: '#DADADA',
+    borderRadius: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 22,
+    alignItems: 'center',
+    elevation: 6,
+  },
+
+  qrInvalidTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#222222',
+    fontSize: 17,
+    marginBottom: 8,
+  },
+
+  qrInvalidText: {
+    fontFamily: 'Inter_400Regular',
+    color: '#333333',
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+
+  qrScannedText: {
+    fontFamily: 'Inter_400Regular',
+    color: '#777777',
+    fontSize: 11,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+
+  scanAgainButton: {
+    width: '100%',
+    height: 44,
+    borderRadius: 9,
+    backgroundColor: '#104C36',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 18,
+  },
+
+  scanAgainText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#F5F2B8',
+    fontSize: 13,
+  },
+
+  // FEEDBACK
+  feedbackScreen: {
+    flex: 1,
+    backgroundColor: '#2B6CB5',
+    overflow: 'hidden',
+  },
+
+
+  feedbackContent: {
+    flex: 1,
+  },
+
+  feedbackScroll: {
+    flexGrow: 1,
+    paddingHorizontal: 18,
+    paddingTop: 45,
+    paddingBottom: 30,
+  },
+
+  feedbackBanner: {
+    backgroundColor: '#FF1F3D',
+    borderRadius: 8,
+    height: 38,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 18,
+    elevation: 4,
+  },
+
+  feedbackBannerText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
+
+  feedbackTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+
+  feedbackTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 24,
+    letterSpacing: 0.5,
+  },
+
+  feedbackCard: {
+    marginTop: 25,
+    backgroundColor: '#DADADA',
+    borderRadius: 10,
+    paddingHorizontal: 18,
+    paddingTop: 20,
+    paddingBottom: 18,
+    alignItems: 'center',
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#BBBBBB',
+  },
+
+  feedbackHeading: {
+    fontFamily: 'Inter_700Bold',
+    color: '#222222',
+    fontSize: 24,
+  },
+
+  feedbackSubheading: {
+    fontFamily: 'Inter_400Regular',
+    color: '#555555',
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 18,
+    marginTop: 5,
+  },
+
+  starRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 15,
+  },
+
+  star: {
+    fontSize: 40,
+    color: '#F5A623',
+    marginHorizontal: 4,
+  },
+
+  starHint: {
+    fontFamily: 'Inter_400Regular',
+    color: '#555555',
+    fontSize: 10,
+    marginTop: 5,
+  },
+
+  feedbackLabel: {
+    alignSelf: 'flex-start',
+    fontFamily: 'Inter_400Regular',
+    color: '#333333',
+    fontSize: 12,
+    marginTop: 15,
+    marginBottom: 6,
+  },
+
+  feedbackInput: {
+    width: '100%',
+    height: 85,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#BDBDBD',
+    paddingHorizontal: 10,
+    paddingTop: 9,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    color: '#222222',
+  },
+
+  feedbackSendButton: {
+    width: '100%',
+    height: 40,
+    borderRadius: 5,
+    backgroundColor: '#669F43',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 14,
+  },
+
+  feedbackCancel: {
+    fontFamily: 'Inter_500Medium',
+    color: '#222222',
+    fontSize: 12,
+    marginTop: 12,
+  },
+
+  // PROFILE SETTINGS
+  settingsScreen: {
+    flex: 1,
+  },
+
+  settingsContent: {
+    flexGrow: 1,
+    paddingTop: 55,
+    paddingBottom: 30,
+  },
+
+  settingsTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 20,
+    marginHorizontal: 24,
+    marginBottom: 22,
+  },
+
+  profileHeader: {
+    backgroundColor: '#DADADA',
+    alignItems: 'center',
+    paddingVertical: 20,
+    marginHorizontal: 18,
+    marginBottom: 25,
+  },
+
+  settingsAvatar: {
+    width: 65,
+    height: 65,
+    borderRadius: 35,
+    backgroundColor: '#BDBDBD',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+
+  settingsAvatarIcon: {
+    fontSize: 34,
+    color: '#333333',
+  },
+
+  settingsName: {
+    fontFamily: 'Inter_700Bold',
+    color: '#222222',
+    fontSize: 13,
+    marginTop: 8,
+  },
+
+  settingsEmail: {
+    fontFamily: 'Inter_400Regular',
+    color: '#777777',
+    fontSize: 10,
+    marginTop: 3,
+  },
+
+  settingsSectionLabel: {
+    fontFamily: 'Inter_500Medium',
+    color: '#FFFFFF',
+    fontSize: 10,
+    marginHorizontal: 24,
+    marginBottom: 7,
+  },
+
+  settingsRow: {
+    height: 43,
+    backgroundColor: '#DADADA',
+    marginHorizontal: 18,
+    marginBottom: 2,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  settingsRowIcon: {
+    fontSize: 15,
+    color: '#104C36',
+    width: 25,
+  },
+
+  settingsRowText: {
+    fontFamily: 'Inter_500Medium',
+    color: '#222222',
+    fontSize: 12,
+    flex: 1,
+  },
+
+  settingsArrow: {
+    fontSize: 21,
+    color: '#555555',
+  },
+
+  settingsFormContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: 55,
+    paddingBottom: 35,
+  },
+
+  settingsBack: {
+    alignSelf: 'flex-start',
+    marginBottom: 20,
+  },
+
+  settingsFormCard: {
+    backgroundColor: '#DADADA',
+    borderRadius: 10,
+    padding: 20,
+    marginTop: 5,
+    elevation: 5,
+  },
+
+  changePhotoText: {
+    fontFamily: 'Inter_500Medium',
+    color: '#2E5FA8',
+    fontSize: 10,
+    textAlign: 'center',
+    marginTop: 5,
+    marginBottom: 22,
+  },
+
+  savedBack: {
+    alignSelf: 'flex-start',
+    marginTop: 18,
+    marginBottom: 20,
+  },
+
+  // SAVE MEMORIAL
+  saveMemorialButton: {
+    width: '100%',
+    height: 40,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#104C36',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
+  saveMemorialText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#104C36',
+    fontSize: 12,
+  },
+
+  logoutButton: {
+  width: '55%',
+  height: 42,
+  backgroundColor: '#E52332',
+  borderRadius: 9,
+  justifyContent: 'center',
+  alignItems: 'center',
+  alignSelf: 'center',
+  marginTop: 350,
+},
+
+logoutButtonText: {
+  fontFamily: 'Inter_700Bold',
+  color: '#FFFFFF',
+  fontSize: 13,
+},
+
+profileImage: {
+  width: 70,
+  height: 70,
+  borderRadius: 35,
+},
+
+changePhotoTouchable: {
+  alignSelf: 'center',
+},
+
+
+});
+export default styles;
