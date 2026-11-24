@@ -1,8 +1,8 @@
-
 // IMPORTS
+import React, { useState, useEffect, useRef } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import { Ionicons } from '@expo/vector-icons';
 import styles from './styles/AppStyles';
-import React, { useState } from 'react';
 
 import {
   View,
@@ -18,6 +18,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Modal,
+  Animated,
 } from 'react-native';
 
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -117,11 +118,12 @@ const FormInput = ({
 
 
 // REUSABLE BUTTON
-const MainButton = ({ title, onPress, color = 'navy' }) => (
+const MainButton = ({ title, onPress, color = 'navy', fullWidth = false }) => (
   <TouchableOpacity
     style={[
       styles.mainButton,
       color === 'green' ? styles.greenButton : styles.navyButton,
+      fullWidth && styles.fullWidthButton,
     ]}
     onPress={onPress}
     activeOpacity={0.8}
@@ -164,11 +166,11 @@ const RecordItem = ({ record, onPress }) => (
 // BOTTOM NAVIGATION
 const BottomNavigation = ({ active, onNavigate }) => {
   const items = [
-    { key: 'home', icon: '⌂', label: 'Home' },
-    { key: 'map', icon: '◫', label: 'Map' },
-    { key: 'qr', icon: '▦', label: 'QR' },
-    { key: 'search', icon: '⌕', label: 'Search' },
-    { key: 'profile', icon: '♙', label: 'Profile' },
+    { key: 'home', icon: 'home-outline', activeIcon: 'home', label: 'Home' },
+    { key: 'map', icon: 'map-outline', activeIcon: 'map', label: 'Map' },
+    { key: 'qr', icon: 'qr-code-outline', activeIcon: 'qr-code', label: 'QR' },
+    { key: 'search', icon: 'search-outline', activeIcon: 'search', label: 'Search' },
+    { key: 'profile', icon: 'person-outline', activeIcon: 'person', label: 'Profile' },
   ];
 
   return (
@@ -186,14 +188,14 @@ const BottomNavigation = ({ active, onNavigate }) => {
               active === item.key && styles.activeNavIcon,
             ]}
           >
-            <Text
+            <Ionicons
+              name={active === item.key ? item.activeIcon : item.icon}
+              size={24}
               style={[
                 styles.navIcon,
                 active === item.key && styles.activeNavIconText,
               ]}
-            >
-              {item.icon}
-            </Text>
+            />
           </View>
         </TouchableOpacity>
       ))}
@@ -225,8 +227,38 @@ const QrDetailRow = ({ label, value }) => (
 );
 
 
+// ICON + LABEL (USED INSIDE BUTTONS)
+const IconLabel = ({ icon, color, textStyle, children }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <Ionicons
+      name={icon}
+      size={16}
+      color={color}
+      style={{ marginRight: 6 }}
+    />
+    <Text style={textStyle}>{children}</Text>
+  </View>
+);
+
+
+// SETTINGS HEADER (BLUE TOP BAR)
+const SettingsHeader = ({ title }) => (
+  <View style={styles.settingsHeader}>
+    <Text style={styles.settingsTitle}>{title}</Text>
+  </View>
+);
+
+
+// "CHANGES SAVED" BANNER
+const SavedBanner = () => (
+  <View style={styles.savedBanner} pointerEvents="none">
+    <Text style={styles.savedBannerText}>Changes Saved</Text>
+  </View>
+);
+
+
 // MAIN APP
-export default function App() {
+function AppContent({ onScreenChange }) {
   const [screen, setScreen] = useState('welcome');
 
   // ACCOUNT STATES
@@ -257,6 +289,9 @@ export default function App() {
   const [savedMemorials, setSavedMemorials] = useState([]);
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showSavedBanner, setShowSavedBanner] = useState(false);
 
   // LOAD FONTS
   const [fontsLoaded] = useFonts({
@@ -300,6 +335,11 @@ export default function App() {
       );
     }
   };
+
+    // TELL THE WRAPPER WHENEVER THE SCREEN CHANGES
+  useEffect(() => {
+    onScreenChange(screen);
+  }, [screen]);
 
   if (!fontsLoaded) {
     return null;
@@ -432,6 +472,21 @@ export default function App() {
   };
 
 
+  // SHOW THE "CHANGES SAVED" BANNER, THEN RETURN TO PROFILE
+  const showSavedAndGoBack = () => {
+    setShowSavedBanner(true);
+
+    setTimeout(() => {
+      setShowSavedBanner(false);
+      setScreen((current) =>
+        current === 'editProfile' || current === 'changePassword'
+          ? 'settings'
+          : current
+      );
+    }, 1800);
+  };
+
+
   // UPDATE PROFILE
   const handleUpdateProfile = () => {
     if (!fullName.trim() || !email.trim()) {
@@ -442,12 +497,7 @@ export default function App() {
       return;
     }
 
-    Alert.alert(
-      'Changes Saved',
-      'Your profile has been updated.'
-    );
-
-    setScreen('settings');
+    showSavedAndGoBack();
   };
 
 
@@ -473,12 +523,7 @@ export default function App() {
     setNewPassword('');
     setConfirmNewPassword('');
 
-    Alert.alert(
-      'Changes Saved',
-      'Your password has been updated.'
-    );
-
-    setScreen('settings');
+    showSavedAndGoBack();
   };
 
 
@@ -747,7 +792,7 @@ export default function App() {
                 returnKeyType="search"
               />
 
-              <Text style={styles.searchIcon}>⌕</Text>
+              <Ionicons name="search-outline" size={22} style={styles.searchIcon} />
             </View>
 
             {searchQuery.trim().length > 0 &&
@@ -818,7 +863,7 @@ export default function App() {
                 <View style={styles.detailsHeader}>
                   {/* DECEASED PERSON'S AVATAR */}
                   <View style={styles.profileCircle}>
-                    <Text style={styles.profileIconText}>♙</Text>
+                    <Ionicons name="person" size={28} color="#333333" />
                   </View>
 
                   <View style={styles.detailsNameContainer}>
@@ -865,9 +910,7 @@ export default function App() {
                   style={styles.saveMemorialButton}
                   onPress={() => handleSaveMemorial(selectedRecord)}
                 >
-                  <Text style={styles.saveMemorialText}>
-                    ♡ Save Memorial
-                  </Text>
+                  <IconLabel icon="heart-outline" color="#104C36" textStyle={styles.saveMemorialText}>Save Memorial</IconLabel>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -982,7 +1025,7 @@ export default function App() {
           <View style={styles.qrResultCenter}>
             <View style={styles.qrCard}>
               <View style={styles.qrAvatar}>
-                <Text style={styles.qrAvatarIcon}>♙</Text>
+                <Ionicons name="person" size={28} style={styles.qrAvatarIcon} />
               </View>
 
               <Text style={styles.qrName}>
@@ -1021,18 +1064,14 @@ export default function App() {
                   )
                 }
               >
-                <Text style={styles.viewMapText}>
-                  ◈ View on Map
-                </Text>
+                <IconLabel icon="location-outline" color="#FFFFFF" textStyle={styles.viewMapText}>View on Map</IconLabel>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.saveMemorialButton}
                 onPress={() => handleSaveMemorial(scannedRecord)}
               >
-                <Text style={styles.saveMemorialText}>
-                  ♡ Save Memorial
-                </Text>
+                <IconLabel icon="heart-outline" color="#104C36" textStyle={styles.saveMemorialText}>Save Memorial</IconLabel>
               </TouchableOpacity>
 
               <Text style={styles.qrLikingText}>
@@ -1156,9 +1195,11 @@ export default function App() {
                     activeOpacity={0.7}
                     disabled={feedbackSent}
                   >
-                    <Text style={styles.star}>
-                      {star <= rating ? '★' : '☆'}
-                    </Text>
+                    <Ionicons
+                      name={star <= rating ? 'star' : 'star-outline'}
+                      size={40}
+                      style={styles.star}
+                    />
                   </TouchableOpacity>
                 ))}
               </View>
@@ -1215,193 +1256,216 @@ export default function App() {
   // SCREEN 9: PROFILE SETTINGS
   if (screen === 'settings') {
     return (
-      <Background>
-        <View style={styles.settingsScreen}>
-          <ScrollView
-            contentContainerStyle={styles.settingsContent}
-            showsVerticalScrollIndicator={false}
+      <View style={styles.settingsScreen}>
+        <StatusBar barStyle="light-content" />
+
+        <SettingsHeader title="PROFILE" />
+
+        {/* PROFILE PHOTO (OVERLAPS THE BLUE HEADER) */}
+        <View style={styles.settingsAvatarWrap}>
+          <View style={styles.settingsAvatar}>
+            {profileImage ? (
+              <Image
+                source={{ uri: profileImage }}
+                style={styles.profileImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <Ionicons name="person" size={42} style={styles.settingsAvatarIcon} />
+            )}
+          </View>
+        </View>
+
+        <View style={styles.settingsBody}>
+          <View>
+            <View style={styles.profileInfo}>
+              <Text style={styles.settingsName}>
+                {fullName || 'Guest User'}
+              </Text>
+
+              <Text style={styles.settingsEmail}>
+                {email || 'No email added'}
+              </Text>
+            </View>
+
+            <Text style={styles.settingsSectionLabel}>ACCOUNT</Text>
+
+            <TouchableOpacity
+              style={styles.settingsRow}
+              onPress={() => setScreen('editProfile')}
+            >
+              <Ionicons name="person-outline" style={[styles.settingsRowIcon, { fontSize: 18 }]} />
+              <Text style={styles.settingsRowText}>Edit Profile</Text>
+              <Ionicons name="chevron-forward" style={[styles.settingsArrow, { fontSize: 18 }]} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.settingsRow}
+              onPress={() => setScreen('changePassword')}
+            >
+              <Ionicons name="lock-closed-outline" style={[styles.settingsRowIcon, { fontSize: 18 }]} />
+              <Text style={styles.settingsRowText}>Change Password</Text>
+              <Ionicons name="chevron-forward" style={[styles.settingsArrow, { fontSize: 18 }]} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.settingsRow}
+              onPress={() => setScreen('savedMemorials')}
+            >
+              <Ionicons name="bookmark-outline" style={[styles.settingsRowIcon, { fontSize: 18 }]} />
+              <Text style={styles.settingsRowText}>Saved Memorials</Text>
+              <Ionicons name="chevron-forward" style={[styles.settingsArrow, { fontSize: 18 }]} />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={() => setShowLogoutModal(true)}
           >
-            <Text style={styles.settingsTitle}>PROFILE</Text>
+            <Text style={styles.logoutButtonText}>Log Out</Text>
+          </TouchableOpacity>
+        </View>
 
-            <View style={styles.settingsFormCard}>
-              <View style={styles.profileHeader}>
-                {/* DISPLAY SELECTED PROFILE PHOTO */}
-                <View style={styles.settingsAvatar}>
-                  {profileImage ? (
-                    <Image
-                      source={{ uri: profileImage }}
-                      style={styles.profileImage}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <Text style={styles.settingsAvatarIcon}>
-                      ♙
-                    </Text>
-                  )}
-                </View>
+        <BottomNavigation
+          active="profile"
+          onNavigate={handleNavigation}
+        />
 
-                <Text style={styles.settingsName}>
-                  {fullName || 'Guest User'}
-                </Text>
-
-                <Text style={styles.settingsEmail}>
-                  {email || 'No email added'}
-                </Text>
+        {/* LOG OUT CONFIRMATION */}
+        <Modal
+          visible={showLogoutModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowLogoutModal(false)}
+        >
+          <View style={styles.logoutOverlay}>
+            <View style={styles.logoutCard}>
+              <View style={styles.logoutIconCircle}>
+                <Ionicons name="log-out-outline" size={22} style={styles.logoutIcon} />
               </View>
 
-              <Text style={styles.settingsSectionLabel}>
-                ACCOUNT
+              <Text style={styles.logoutTitle}>Log out of GRAVE?</Text>
+
+              <Text style={styles.logoutSubtitle}>
+                You'll need to sign in again to access your records.
               </Text>
 
               <TouchableOpacity
-                style={styles.settingsRow}
-                onPress={() => setScreen('editProfile')}
+                style={styles.logoutConfirmButton}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setShowLogoutModal(false);
+                  setScreen('welcome');
+                }}
               >
-                <Text style={styles.settingsRowIcon}>♙</Text>
-                <Text style={styles.settingsRowText}>
-                  Edit Account
-                </Text>
-                <Text style={styles.settingsArrow}>›</Text>
+                <Text style={styles.logoutConfirmText}>Log Out</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.settingsRow}
-                onPress={() => setScreen('changePassword')}
+                style={styles.logoutCancelButton}
+                activeOpacity={0.8}
+                onPress={() => setShowLogoutModal(false)}
               >
-                <Text style={styles.settingsRowIcon}>♧</Text>
-                <Text style={styles.settingsRowText}>
-                  Change Password
-                </Text>
-                <Text style={styles.settingsArrow}>›</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.settingsRow}
-                onPress={() => setScreen('savedMemorials')}
-              >
-                <Text style={styles.settingsRowIcon}>▣</Text>
-                <Text style={styles.settingsRowText}>
-                  Saved Memorials
-                </Text>
-                <Text style={styles.settingsArrow}>›</Text>
+                <Text style={styles.logoutCancelText}>Cancel</Text>
               </TouchableOpacity>
             </View>
-
-            <TouchableOpacity
-              style={styles.logoutButton}
-              onPress={() =>
-                Alert.alert(
-                  'Log Out',
-                  'Are you sure you want to log out of GRAVE?',
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    {
-                      text: 'Log Out',
-                      style: 'destructive',
-                      onPress: () => setScreen('welcome'),
-                    },
-                  ]
-                )
-              }
-            >
-              <Text style={styles.logoutButtonText}>Log Out</Text>
-            </TouchableOpacity>
-          </ScrollView>
-
-          <BottomNavigation
-            active="profile"
-            onNavigate={handleNavigation}
-          />
-        </View>
-      </Background>
+          </View>
+        </Modal>
+      </View>
     );
   }
 
 
-  // SCREEN 10: EDIT ACCOUNT
+  // SCREEN 10: EDIT PROFILE
   if (screen === 'editProfile') {
     return (
-      <Background>
-        <View style={styles.settingsScreen}>
-          <ScrollView
-            contentContainerStyle={styles.settingsFormContent}
-            keyboardShouldPersistTaps="handled"
+      <View style={styles.settingsScreen}>
+        <StatusBar barStyle="light-content" />
+
+        <SettingsHeader title="Edit Profile" />
+
+        {showSavedBanner && <SavedBanner />}
+
+        <TouchableOpacity
+          style={styles.settingsBackAbsolute}
+          onPress={() => setScreen('settings')}
+        >
+          <Text style={styles.settingsBackTextDark}>← Back</Text>
+        </TouchableOpacity>
+
+        {/* CLICKABLE PROFILE PHOTO (OVERLAPS THE BLUE HEADER) */}
+        <View style={styles.settingsAvatarWrap}>
+          <TouchableOpacity
+            style={styles.settingsAvatar}
+            activeOpacity={0.7}
+            onPress={handleChangePhoto}
           >
-            <Text style={styles.settingsTitle}>EDIT PROFILE</Text>
-
-            <TouchableOpacity
-              style={styles.settingsBack}
-              onPress={() => setScreen('settings')}
-            >
-              <Text style={styles.backText}>← Back</Text>
-            </TouchableOpacity>
-
-            <View style={styles.settingsFormCard}>
-              {/* CLICKABLE PROFILE PHOTO */}
-              <TouchableOpacity
-                style={styles.settingsAvatar}
-                activeOpacity={0.7}
-                onPress={handleChangePhoto}
-              >
-                {profileImage ? (
-                  <Image
-                    source={{ uri: profileImage }}
-                    style={styles.profileImage}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text style={styles.settingsAvatarIcon}>
-                    ♙
-                  </Text>
-                )}
-              </TouchableOpacity>
-
-              {/* CHANGE PHOTO BUTTON */}
-              <TouchableOpacity
-                onPress={handleChangePhoto}
-                activeOpacity={0.7}
-                style={styles.changePhotoTouchable}
-              >
-                <Text style={styles.changePhotoText}>
-                  Change photo
-                </Text>
-              </TouchableOpacity>
-
-              <FormInput
-                label="Full Name"
-                placeholder="Enter your full name"
-                value={fullName}
-                onChangeText={setFullName}
+            {profileImage ? (
+              <Image
+                source={{ uri: profileImage }}
+                style={styles.profileImage}
+                resizeMode="cover"
               />
+            ) : (
+              <Ionicons name="person" size={42} style={styles.settingsAvatarIcon} />
+            )}
+          </TouchableOpacity>
 
-              <FormInput
-                label="Email"
-                placeholder="example@email.com"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-              />
-
-              <FormInput
-                label="Mobile Number"
-                placeholder="09XX-XXX-XXXX"
-                keyboardType="phone-pad"
-              />
-
-              <MainButton
-                title="Save Changes"
-                color="green"
-                onPress={handleUpdateProfile}
-              />
-            </View>
-          </ScrollView>
-
-          <BottomNavigation
-            active="profile"
-            onNavigate={handleNavigation}
-          />
+          <View style={styles.avatarBadge} pointerEvents="none">
+            <Ionicons name="camera" size={12} color="#FFFFFF" />
+          </View>
         </View>
-      </Background>
+
+        <ScrollView
+          contentContainerStyle={styles.editFormContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* CHANGE PHOTO BUTTON */}
+          <TouchableOpacity
+            onPress={handleChangePhoto}
+            activeOpacity={0.7}
+            style={styles.changePhotoTouchable}
+          >
+            <Text style={styles.changePhotoText}>Change photo</Text>
+          </TouchableOpacity>
+
+          <FormInput
+            label="Full Name"
+            placeholder="Enter your full name"
+            value={fullName}
+            onChangeText={setFullName}
+          />
+
+          <FormInput
+            label="Email"
+            placeholder="example@email.com"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+          />
+
+          <FormInput
+            label="Mobile Number"
+            placeholder="09XX-XXX-XXXX"
+            value={mobileNumber}
+            onChangeText={setMobileNumber}
+            keyboardType="phone-pad"
+          />
+
+          <MainButton
+            title="Save Changes"
+            color="green"
+            fullWidth
+            onPress={handleUpdateProfile}
+          />
+        </ScrollView>
+
+        <BottomNavigation
+          active="profile"
+          onNavigate={handleNavigation}
+        />
+      </View>
     );
   }
 
@@ -1409,54 +1473,51 @@ export default function App() {
   // SCREEN 11: CHANGE PASSWORD
   if (screen === 'changePassword') {
     return (
-      <Background>
-        <View style={styles.settingsScreen}>
-          <ScrollView
-            contentContainerStyle={styles.settingsFormContent}
-            keyboardShouldPersistTaps="handled"
+      <View style={styles.settingsBlueScreen}>
+        <StatusBar barStyle="light-content" />
+
+        <SettingsHeader title="Change Password" />
+
+        {showSavedBanner && <SavedBanner />}
+
+        <ScrollView
+          contentContainerStyle={styles.changePasswordContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <TouchableOpacity
+            style={styles.settingsBack}
+            onPress={() => setScreen('settings')}
           >
-            <Text style={styles.settingsTitle}>
-              CHANGE PASSWORD
-            </Text>
+            <Text style={styles.backText}>← Back</Text>
+          </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.settingsBack}
-              onPress={() => setScreen('settings')}
-            >
-              <Text style={styles.backText}>← Back</Text>
-            </TouchableOpacity>
+          <View style={styles.settingsFormCard}>
+            <FormInput
+              label="New Password"
+              placeholder="Enter new password"
+              value={newPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+            />
 
-            <View style={styles.settingsFormCard}>
-              <FormInput
-                label="New Password"
-                placeholder="Enter new password"
-                value={newPassword}
-                onChangeText={setNewPassword}
-                secureTextEntry
-              />
+            <FormInput
+              label="Confirm Password"
+              placeholder="Confirm new password"
+              value={confirmNewPassword}
+              onChangeText={setConfirmNewPassword}
+              secureTextEntry
+            />
 
-              <FormInput
-                label="Confirm Password"
-                placeholder="Confirm new password"
-                value={confirmNewPassword}
-                onChangeText={setConfirmNewPassword}
-                secureTextEntry
-              />
-
-              <MainButton
-                title="Save Changes"
-                color="green"
-                onPress={handleChangePassword}
-              />
-            </View>
-          </ScrollView>
-
-          <BottomNavigation
-            active="profile"
-            onNavigate={handleNavigation}
-          />
-        </View>
-      </Background>
+            <MainButton
+              title="Save Changes"
+              color="green"
+              fullWidth
+              onPress={handleChangePassword}
+            />
+          </View>
+        </ScrollView>
+      </View>
     );
   }
 
@@ -1569,7 +1630,7 @@ export default function App() {
             style={styles.menuCard}
             onPress={() => setScreen('settings')}
           >
-            <Text style={styles.menuIcon}>♙</Text>
+            <Ionicons name="person-circle-outline" size={26} style={styles.menuIcon} />
             <View>
               <Text style={styles.menuTitle}>Profile</Text>
               <Text style={styles.menuSubtitle}>Account Settings</Text>
@@ -1580,7 +1641,7 @@ export default function App() {
             style={styles.menuCard}
             onPress={openScanner}
           >
-            <Text style={styles.menuIcon}>▦</Text>
+            <Ionicons name="qr-code-outline" size={26} style={styles.menuIcon} />
             <View>
               <Text style={styles.menuTitle}>QR Code</Text>
               <Text style={styles.menuSubtitle}>
@@ -1598,7 +1659,7 @@ export default function App() {
               )
             }
           >
-            <Text style={styles.menuIcon}>◈</Text>
+            <Ionicons name="map-outline" size={26} style={styles.menuIcon} />
             <View>
               <Text style={styles.menuTitle}>Virtual Map</Text>
               <Text style={styles.menuSubtitle}>Cemetery Layout</Text>
@@ -1612,7 +1673,7 @@ export default function App() {
               setScreen('searchRecords');
             }}
           >
-            <Text style={styles.menuIcon}>⌕</Text>
+            <Ionicons name="search-outline" size={26} style={styles.menuIcon} />
             <View>
               <Text style={styles.menuTitle}>Search Records</Text>
               <Text style={styles.menuSubtitle}>
@@ -1633,5 +1694,26 @@ export default function App() {
         />
       </ScrollView>
     </Background>
+  );
+}
+// FADE TRANSITION BETWEEN SCREENS
+export default function App() {
+  const fade = useRef(new Animated.Value(1)).current;
+
+  const handleScreenChange = () => {
+    fade.setValue(0.4);
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#10261B' }}>
+      <Animated.View style={{ flex: 1, opacity: fade }}>
+        <AppContent onScreenChange={handleScreenChange} />
+      </Animated.View>
+    </View>
   );
 }
