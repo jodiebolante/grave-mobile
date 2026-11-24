@@ -777,7 +777,7 @@ function AppContent({ onScreenChange }) {
           >
             <View style={styles.searchHeader}>
               <Text style={styles.searchTitle}>
-                SEARCH RECORDS
+                I SEARCH RECORDS
               </Text>
             </View>
 
@@ -1259,7 +1259,7 @@ function AppContent({ onScreenChange }) {
       <View style={styles.settingsScreen}>
         <StatusBar barStyle="light-content" />
 
-        <SettingsHeader title="PROFILE" />
+        <SettingsHeader title="I PROFILE" />
 
         {/* PROFILE PHOTO (OVERLAPS THE BLUE HEADER) */}
         <View style={styles.settingsAvatarWrap}>
@@ -1584,7 +1584,7 @@ function AppContent({ onScreenChange }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.dashboardHeader}>
-          <Text style={styles.dashboardTitle}>HOME</Text>
+          <Text style={styles.dashboardTitle}>I HOME</Text>
 
           <TouchableOpacity
             onPress={() => setScreen('welcome')}

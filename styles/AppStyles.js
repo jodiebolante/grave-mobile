@@ -82,12 +82,12 @@ const styles = StyleSheet.create({
   screenContainer: {
     flex: 1,
     paddingHorizontal: 25,
-    paddingTop: '11%',
+    paddingTop: '10%',
   },
 
   smallLogo: {
-    width: 400,
-    height: 250,
+    width: 300,
+    height: 150,
     alignSelf: 'center',
   },
 
@@ -198,9 +198,10 @@ const styles = StyleSheet.create({
   },
 
   dashboardTitle: {
+    marginTop: 25,
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 30,
     letterSpacing: 1,
   },
 
@@ -303,14 +304,14 @@ const styles = StyleSheet.create({
   dashboardQuestion: {
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
-    color: '#000000',
+    color: 'rgb(245, 242, 242)',
     fontSize: 12,
     marginTop: 5,
   },
 
   dashboardLogo: {
-    width: 400,
-    height: 185,
+    width: 300,
+    height: 150,
     alignSelf: 'center',
     marginTop: 22,
   },
@@ -336,9 +337,10 @@ const styles = StyleSheet.create({
   },
 
   searchTitle: {
+    marginTop: 25,
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 30,
     letterSpacing: 0.5,
   },
 
@@ -496,7 +498,7 @@ const styles = StyleSheet.create({
   },
 
   navIcon: {
-    fontSize: 25,
+    fontSize: 30,
     color: '#FFFFFF',
   },
 
@@ -542,7 +544,7 @@ const styles = StyleSheet.create({
 
   profileIcon: {
     color: '#333333',
-    fontSize: 25,
+    fontSize: 30,
   },
 
   detailsNameContainer: {
@@ -1065,7 +1067,7 @@ const styles = StyleSheet.create({
   settingsTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 30,
     letterSpacing: 0.5,
   },
 
