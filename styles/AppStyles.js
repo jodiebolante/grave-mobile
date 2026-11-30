@@ -18,10 +18,21 @@ const styles = StyleSheet.create({
     paddingBottom: '24%',
   },
 
-  mainLogo: {
-    width: 700,
-    height: 400,
+  welcomeText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#f8f8f9',
+    fontSize: 30,
+    textAlign: 'center',
+    marginTop: 20,
+    marginBottom: 70,
+    fontStyle: 'italic',
   },
+
+ mainLogo: {
+  width: 700,
+  height: 500,
+  marginTop: -50,
+},
 
   welcomeActions: {
     width: '100%',

@@ -568,6 +568,7 @@ function AppContent({ onScreenChange }) {
   };
 
 
+
   // SCREEN 1: WELCOME
   if (screen === 'welcome') {
     return (
@@ -578,7 +579,7 @@ function AppContent({ onScreenChange }) {
             style={styles.mainLogo}
             resizeMode="contain"
           />
-
+         
           <View style={styles.welcomeActions}>
             <MainButton
               title="Log In"
@@ -598,9 +599,16 @@ function AppContent({ onScreenChange }) {
             />
           </View>
         </View>
+         <Text style={styles.welcomeText}>
+            Find. Remember. Honor.
+          </Text>
+
       </Background>
+      
     );
+    
   }
+  
 
 
   // SCREEN 2: LOGIN
