@@ -18,10 +18,21 @@ const styles = StyleSheet.create({
     paddingBottom: '24%',
   },
 
-  mainLogo: {
-    width: 700,
-    height: 400,
+  welcomeText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#f8f8f9',
+    fontSize: 30,
+    textAlign: 'center',
+    marginTop: 20,
+    marginBottom: 70,
+    fontStyle: 'italic',
   },
+
+ mainLogo: {
+  width: 700,
+  height: 500,
+  marginTop: -50,
+},
 
   welcomeActions: {
     width: '100%',
@@ -60,6 +71,11 @@ const styles = StyleSheet.create({
 
   greenButton: {
     backgroundColor: '#669F43',
+    alignSelf: 'center',
+  },
+
+  fullWidthButton: {
+    width: '100%',
   },
 
   navyButton: {
@@ -77,12 +93,12 @@ const styles = StyleSheet.create({
   screenContainer: {
     flex: 1,
     paddingHorizontal: 25,
-    paddingTop: '11%',
+    paddingTop: '10%',
   },
 
   smallLogo: {
-    width: 400,
-    height: 250,
+    width: 300,
+    height: 150,
     alignSelf: 'center',
   },
 
@@ -193,9 +209,10 @@ const styles = StyleSheet.create({
   },
 
   dashboardTitle: {
+    marginTop: 25,
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 24,
+    fontSize: 30,
     letterSpacing: 1,
   },
 
@@ -298,14 +315,14 @@ const styles = StyleSheet.create({
   dashboardQuestion: {
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
-    color: '#000000',
+    color: 'rgb(245, 242, 242)',
     fontSize: 12,
     marginTop: 5,
   },
 
   dashboardLogo: {
-    width: 400,
-    height: 185,
+    width: 300,
+    height: 150,
     alignSelf: 'center',
     marginTop: 22,
   },
@@ -331,9 +348,10 @@ const styles = StyleSheet.create({
   },
 
   searchTitle: {
+    marginTop: 25,
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 20,
+    fontSize: 30,
     letterSpacing: 0.5,
   },
 
@@ -463,7 +481,7 @@ const styles = StyleSheet.create({
   bottomNav: {
     height: 68,
     width: '100%',
-    backgroundColor: '#104C36',
+    backgroundColor: '#243C2C',
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
@@ -491,7 +509,7 @@ const styles = StyleSheet.create({
   },
 
   navIcon: {
-    fontSize: 25,
+    fontSize: 30,
     color: '#FFFFFF',
   },
 
@@ -527,9 +545,9 @@ const styles = StyleSheet.create({
   },
 
   profileCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 25,
+    width: 55,
+    height: 55,
+    borderRadius: 27.5,
     backgroundColor: '#BDBDBD',
     justifyContent: 'center',
     alignItems: 'center',
@@ -537,7 +555,7 @@ const styles = StyleSheet.create({
 
   profileIcon: {
     color: '#333333',
-    fontSize: 25,
+    fontSize: 30,
   },
 
   detailsNameContainer: {
@@ -923,7 +941,7 @@ const styles = StyleSheet.create({
   },
 
   feedbackBanner: {
-    backgroundColor: '#FF1F3D',
+    backgroundColor: '#7A9445',
     borderRadius: 8,
     height: 38,
     justifyContent: 'center',
@@ -952,7 +970,7 @@ const styles = StyleSheet.create({
   },
 
   feedbackCard: {
-    marginTop: 25,
+    marginTop: 100,
     backgroundColor: '#DADADA',
     borderRadius: 10,
     paddingHorizontal: 18,
@@ -1041,123 +1059,208 @@ const styles = StyleSheet.create({
   // PROFILE SETTINGS
   settingsScreen: {
     flex: 1,
+    backgroundColor: '#DADADA',
   },
 
-  settingsContent: {
-    flexGrow: 1,
-    paddingTop: 55,
-    paddingBottom: 30,
+  settingsBlueScreen: {
+    flex: 1,
+    backgroundColor: '#2B6CB5',
+  },
+
+  // Blue top bar. The profile photo overlaps its bottom edge.
+  settingsHeader: {
+    height: 150,
+    backgroundColor: '#2B6CB5',
+    paddingTop: 66,
+    paddingHorizontal: 24,
   },
 
   settingsTitle: {
     fontFamily: 'Inter_700Bold',
     color: '#FFFFFF',
-    fontSize: 20,
-    marginHorizontal: 24,
-    marginBottom: 22,
+    fontSize: 30,
+    letterSpacing: 0.5,
   },
 
-  profileHeader: {
-    backgroundColor: '#DADADA',
-    alignItems: 'center',
-    paddingVertical: 20,
-    marginHorizontal: 18,
-    marginBottom: 25,
+  settingsAvatarWrap: {
+    alignSelf: 'center',
+    marginTop: -42,
+    zIndex: 2,
   },
 
   settingsAvatar: {
-    width: 65,
-    height: 65,
-    borderRadius: 35,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: '#BDBDBD',
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
+    borderWidth: 3,
     borderColor: '#FFFFFF',
+    overflow: 'hidden',
   },
 
   settingsAvatarIcon: {
-    fontSize: 34,
+    fontSize: 42,
     color: '#333333',
+  },
+
+  avatarBadge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#669F43',
+    borderWidth: 2,
+    borderColor: '#DADADA',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  avatarBadgeText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 14,
+    lineHeight: 16,
+  },
+
+  settingsBody: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+
+  profileInfo: {
+    alignItems: 'center',
+    marginTop: 10,
+    marginBottom: 24,
   },
 
   settingsName: {
     fontFamily: 'Inter_700Bold',
     color: '#222222',
-    fontSize: 13,
-    marginTop: 8,
+    fontSize: 15,
   },
 
   settingsEmail: {
     fontFamily: 'Inter_400Regular',
     color: '#777777',
-    fontSize: 10,
+    fontSize: 11,
     marginTop: 3,
   },
 
+  // Label and rows share the same 16px side margin so their edges line up.
   settingsSectionLabel: {
     fontFamily: 'Inter_500Medium',
-    color: '#FFFFFF',
+    color: '#777777',
     fontSize: 10,
-    marginHorizontal: 24,
-    marginBottom: 7,
+    letterSpacing: 0.8,
+    marginHorizontal: 16,
+    marginBottom: 8,
   },
 
   settingsRow: {
-    height: 43,
-    backgroundColor: '#DADADA',
-    marginHorizontal: 18,
-    marginBottom: 2,
-    paddingHorizontal: 12,
+    height: 46,
+    backgroundColor: '#FFFFFF',
+    marginHorizontal: 16,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E4E4E4',
   },
 
   settingsRowIcon: {
-    fontSize: 15,
+    fontSize: 16,
     color: '#104C36',
-    width: 25,
+    width: 26,
   },
 
   settingsRowText: {
     fontFamily: 'Inter_500Medium',
     color: '#222222',
-    fontSize: 12,
+    fontSize: 13,
     flex: 1,
   },
 
   settingsArrow: {
-    fontSize: 21,
+    fontSize: 22,
     color: '#555555',
   },
 
-  settingsFormContent: {
-    flexGrow: 1,
+  // EDIT PROFILE
+  // top = header height (150) + 8
+  settingsBackAbsolute: {
+    position: 'absolute',
+    top: 158,
+    left: 20,
+    zIndex: 3,
+  },
+
+  settingsBackTextDark: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#222222',
+    fontSize: 14,
+  },
+
+  editFormContent: {
     paddingHorizontal: 24,
-    paddingTop: 55,
+    paddingTop: 8,
+    paddingBottom: 30,
+  },
+
+  changePhotoTouchable: {
+    alignSelf: 'center',
+  },
+
+  changePhotoText: {
+    fontFamily: 'Inter_500Medium',
+    color: '#2E5FA8',
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 6,
+    marginBottom: 24,
+  },
+
+  // CHANGE PASSWORD
+  changePasswordContent: {
+    paddingHorizontal: 24,
+    paddingTop: 70,
     paddingBottom: 35,
   },
 
   settingsBack: {
     alignSelf: 'flex-start',
-    marginBottom: 20,
+    marginBottom: 14,
   },
 
   settingsFormCard: {
     backgroundColor: '#DADADA',
     borderRadius: 10,
     padding: 20,
-    marginTop: 5,
     elevation: 5,
   },
 
-  changePhotoText: {
-    fontFamily: 'Inter_500Medium',
-    color: '#2E5FA8',
-    fontSize: 10,
-    textAlign: 'center',
-    marginTop: 5,
-    marginBottom: 22,
+  // CHANGES SAVED BANNER
+  savedBanner: {
+    position: 'absolute',
+    top: 58,
+    left: 24,
+    right: 24,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: '#7A9445',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
+    elevation: 10,
+  },
+
+  savedBannerText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 13,
   },
 
   savedBack: {
@@ -1184,33 +1287,113 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
+  // LOG OUT
   logoutButton: {
-  width: '55%',
-  height: 42,
-  backgroundColor: '#E52332',
-  borderRadius: 9,
-  justifyContent: 'center',
-  alignItems: 'center',
-  alignSelf: 'center',
-  marginTop: 350,
-},
+    width: '50%',
+    height: 44,
+    backgroundColor: '#E52332',
+    borderRadius: 9,
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
+    marginBottom: 50,
+  },
 
-logoutButtonText: {
-  fontFamily: 'Inter_700Bold',
-  color: '#FFFFFF',
-  fontSize: 13,
-},
+  logoutButtonText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
 
-profileImage: {
-  width: 70,
-  height: 70,
-  borderRadius: 35,
-},
+  profileImage: {
+    width: '100%',
+    height: '100%',
+  },
 
-changePhotoTouchable: {
-  alignSelf: 'center',
-},
+  // LOG OUT CONFIRMATION
+  logoutOverlay: {
+    flex: 1,
+    backgroundColor: '#2B6CB5',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 28,
+  },
 
+  logoutCard: {
+    width: '100%',
+    maxWidth: 320,
+    backgroundColor: '#DADADA',
+    borderRadius: 12,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
+    alignItems: 'center',
+    elevation: 6,
+    borderWidth: 1,
+    borderColor: '#BBBBBB',
+  },
 
+  logoutIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FBD5D9',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+
+  logoutIcon: {
+    fontSize: 20,
+    color: '#E52332',
+  },
+
+  logoutTitle: {
+    fontFamily: 'Inter_700Bold',
+    color: '#222222',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+
+  logoutSubtitle: {
+    fontFamily: 'Inter_400Regular',
+    color: '#555555',
+    fontSize: 11,
+    textAlign: 'center',
+    lineHeight: 16,
+    marginTop: 6,
+    marginBottom: 18,
+  },
+
+  logoutConfirmButton: {
+    width: '100%',
+    height: 40,
+    borderRadius: 6,
+    backgroundColor: '#E52332',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  logoutConfirmText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#FFFFFF',
+    fontSize: 13,
+  },
+
+  logoutCancelButton: {
+    width: '100%',
+    height: 40,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#F08A94',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+
+  logoutCancelText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#E52332',
+    fontSize: 13,
+  },
 });
 export default styles;
