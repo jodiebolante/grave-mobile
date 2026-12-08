@@ -1,8 +1,10 @@
-
 // IMPORTS
+import * as Linking from 'expo-linking';
 import * as ImagePicker from 'expo-image-picker';
 import styles from './styles/AppStyles';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from './lib/supabase';
+import { decode } from 'base64-arraybuffer';
 
 import {
   View,
@@ -38,57 +40,44 @@ const graveBackground = require('./assets/images/grave-background.png');
 const cemeteryPhoto = require('./assets/images/cemetery-photo.png');
 
 
-// SAMPLE RECORDS
-const sampleRecords = [
-  {
-    id: '1',
-    name: 'Rosa Cruz Reyes',
-    birthDate: '1955',
-    deathDate: '2021',
-    section: 'A',
-    plot: 'A-107',
-    status: 'Occupied',
-    born: 'May 2, 1955',
-    passed: 'March 9, 2021',
-    burial: 'March 14, 2021',
-    location: 'Section A | Row 5',
-    contractEnd: 'Mar 14, 2031',
-    expiryNote: '4 years before expiry',
-    epitaph: 'A mother’s love never fades.',
-  },
-  {
-    id: '2',
-    name: 'Juan Dela Cruz',
-    birthDate: '1948',
-    deathDate: '2025',
-    section: 'B',
-    plot: 'B-024',
-    status: 'Occupied',
-    born: 'March 4, 1948',
-    passed: 'June 12, 2025',
-    burial: 'June 18, 2025',
-    location: 'Section B | Row 3',
-    contractEnd: 'Jan 11, 2027',
-    expiryNote: '2 months before expiry',
-    epitaph: 'A loving father and a grandfather. Forever in our hearts.',
-  },
-  {
-    id: '3',
-    name: 'Mario Cruz',
-    birthDate: '1939',
-    deathDate: '2008',
-    section: 'C',
-    plot: 'C-012',
-    status: 'Occupied',
-    born: 'August 21, 1939',
-    passed: 'October 3, 2008',
-    burial: 'October 7, 2008',
-    location: 'Section C | Row 1',
-    contractEnd: 'Oct 7, 2028',
-    expiryNote: '2 years before expiry',
-    epitaph: 'Gone from our sight, never from our hearts.',
-  },
-];
+// HELPERS: SUPABASE ROW -> RECORD
+const fmtDate = (d) =>
+  d
+    ? new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    : '—';
+
+const expiryNote = (d) => {
+  if (!d) return '';
+  const months = Math.round(
+    (new Date(d + 'T00:00:00') - new Date()) / (1000 * 60 * 60 * 24 * 30)
+  );
+  if (months < 0) return 'Contract expired';
+  return months >= 12
+    ? `${Math.floor(months / 12)} years before expiry`
+    : `${months} months before expiry`;
+};
+
+const mapGrave = (r) => ({
+  id: String(r.id),
+  dbId: r.id,
+  name: r.occupant,
+  birthDate: r.birth_date ? r.birth_date.slice(0, 4) : '',
+  deathDate: r.death_date ? r.death_date.slice(0, 4) : '',
+  section: r.section,
+  plot: r.plot_no,
+  status: r.status ? r.status[0].toUpperCase() + r.status.slice(1) : '',
+  born: fmtDate(r.birth_date),
+  passed: fmtDate(r.death_date),
+  burial: fmtDate(r.burial_date),
+  location: `Section ${r.section}${r.row_no ? ' | Row ' + r.row_no : ''}`,
+  contractEnd: fmtDate(r.contract_end),
+  expiryNote: expiryNote(r.contract_end),
+  epitaph: r.epitaph || '',
+});
 
 
 // REUSABLE INPUT
@@ -99,6 +88,7 @@ const FormInput = ({
   onChangeText,
   secureTextEntry,
   keyboardType,
+  editable = true,
 }) => (
   <View style={styles.inputGroup}>
     <Text style={styles.label}>{label}</Text>
@@ -111,6 +101,7 @@ const FormInput = ({
       secureTextEntry={secureTextEntry}
       keyboardType={keyboardType}
       autoCapitalize="none"
+      editable={editable}
     />
   </View>
 );
@@ -232,6 +223,7 @@ export default function App() {
   // ACCOUNT STATES
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -258,6 +250,10 @@ export default function App() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
+  // BACKEND STATES
+  const [records, setRecords] = useState([]);
+  const [userId, setUserId] = useState(null);
+
   // LOAD FONTS
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -266,6 +262,121 @@ export default function App() {
     Inter_700Bold,
     Inter_800ExtraBold,
   });
+
+  // LOAD PROFILE + SAVED MEMORIALS AFTER LOGIN
+  // LOAD PROFILE + SAVED MEMORIALS AFTER LOGIN
+  const loadProfile = async (uid) => {
+    const { data, error } = await supabase
+      .from('user_management')
+      .select('*')
+      .eq('id', uid)
+      .single();
+
+    if (error || !data) {
+      await supabase.auth.signOut();
+      Alert.alert('Account Error', 'We could not load your account.');
+      return false;
+    }
+
+    if (data.status !== 'active') {
+      await supabase.auth.signOut();
+      Alert.alert(
+        'Account Not Active',
+        data.status === 'pending'
+          ? 'Your account is still waiting for admin approval.'
+          : 'Your account is not active. Please contact the administrator.'
+      );
+      return false;
+    }
+
+    setUserId(uid);
+    setFullName(data.full_name || '');
+    setMobileNumber(data.mobile_number || '');
+    setProfileImage(data.avatar_url || null);
+    setEmail(data.email || '');
+
+    supabase
+      .from('user_management')
+      .update({ last_active: new Date().toISOString() })
+      .eq('id', uid)
+      .then(() => {});
+
+    const { data: saved } = await supabase
+      .from('saved_memorials')
+      .select('grave_management(*)')
+      .eq('user_id', uid);
+
+    setSavedMemorials(
+      (saved || []).filter((s) => s.grave_management).map((s) => mapGrave(s.grave_management))
+    );
+    return true;
+  };
+
+  // RESTORE SESSION ON APP START
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        loadProfile(data.session.user.id).then((ok) => {
+          if (ok) setScreen('dashboard');
+        });
+      }
+    });
+  }, []);
+
+  // SEARCH (DEBOUNCED)
+  useEffect(() => {
+    const q = searchQuery.trim().replace(/[,()%*]/g, '');
+    if (!q) {
+      setRecords([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from('grave_management')
+        .select('*')
+        .eq('status', 'occupied')
+        .or(`occupant.ilike.%${q}%,plot_no.ilike.%${q}%,section.ilike.${q}`);
+
+      if (error) {
+        Alert.alert('Search Error', error.message);
+        return;
+      }
+      setRecords(data.map(mapGrave));
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+
+    // UPLOAD AVATAR TO SUPABASE STORAGE
+  const uploadAvatar = async (base64) => {
+    const path = `${userId}/avatar.jpg`;
+
+    const { error } = await supabase.storage
+      .from('avatars')
+      .upload(path, decode(base64), { contentType: 'image/jpeg', upsert: true });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+    const url = `${data.publicUrl}?t=${Date.now()}`;
+
+    const { data: updated, error: dbError } = await supabase
+      .from('user_management')
+      .update({ avatar_url: url })
+      .eq('id', userId)
+      .select('id');
+
+    if (dbError) throw dbError;
+
+    if (!updated || updated.length === 0) {
+      throw new Error('Photo uploaded but the link was not saved (blocked by RLS).');
+    }
+
+    return url;
+  };
+
 
   // CHANGE PROFILE PHOTO
   const handleChangePhoto = async () => {
@@ -286,78 +397,116 @@ export default function App() {
         mediaTypes: ['images'],
         allowsEditing: true,
         aspect: [1, 1],
-        quality: 0.8,
+        quality: 0.7,
+        base64: true,
       });
 
       if (!result.canceled && result.assets?.length > 0) {
-        setProfileImage(result.assets[0].uri);
+        const asset = result.assets[0];
+
+        if (!asset.base64) {
+          throw new Error('Could not read the selected photo.');
+        }
+
+        setProfileImage(asset.uri); // show it immediately
+
+        const url = await uploadAvatar(asset.base64);
+        setProfileImage(url); // switch to the saved version
       }
     } catch (error) {
       console.log('Image Picker Error:', error);
       Alert.alert(
-        'Image Picker Error',
-        'Unable to open your photo library. Please try again.'
+        'Photo Error',
+        error?.message || 'Unable to update your profile photo. Please try again.'
       );
     }
   };
 
-  if (!fontsLoaded) {
-    return null;
-  }
-
-
   // LOGIN
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert(
-        'Missing Information',
-        'Please enter your email and password.'
-      );
+      Alert.alert('Missing Information', 'Please enter your email and password.');
       return;
     }
 
-    setScreen('dashboard');
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (error) {
+      Alert.alert('Login Failed', error.message);
+      return;
+    }
+
+    const ok = await loadProfile(data.user.id);
+    if (ok) {
+      setPassword('');
+      setScreen('dashboard');
+    }
   };
 
 
   // SIGN UP
-  const handleSignup = () => {
+  const handleSignup = async () => {
     if (
       !fullName.trim() ||
       !email.trim() ||
       !password.trim() ||
       !confirmPassword.trim()
     ) {
-      Alert.alert(
-        'Missing Information',
-        'Please complete all fields.'
-      );
+      Alert.alert('Missing Information', 'Please complete all fields.');
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert(
-        'Password Error',
-        'Passwords do not match.'
-      );
+      Alert.alert('Password Error', 'Passwords do not match.');
       return;
     }
 
-    setScreen('dashboard');
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: { full_name: fullName.trim() },
+        emailRedirectTo: Linking.createURL('email-verified'),
+      },
+    });
+
+    if (error) {
+      Alert.alert('Sign Up Failed', error.message);
+      return;
+    }
+
+    // No access until an admin approves the account
+    await supabase.auth.signOut();
+    setPassword('');
+    setConfirmPassword('');
+    Alert.alert(
+      'Account Created',
+      'Your account is waiting for admin approval. You can log in once it is approved.'
+    );
+    setScreen('login');
   };
 
 
-  // SEARCH FILTER
-  const filteredRecords = sampleRecords.filter((record) => {
-    const search = searchQuery.trim().toLowerCase();
+  // LOG OUT
+    // LOG OUT
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    setUserId(null);
+    setFullName('');
+    setEmail('');
+    setMobileNumber('');
+    setProfileImage(null);
+    setPassword('');
+    setSavedMemorials([]);
+    setScreen('welcome');
+  };
 
-    return (
-      record.name.toLowerCase().includes(search) ||
-      record.plot.toLowerCase().includes(search) ||
-      record.section.toLowerCase() === search ||
-      record.id.toLowerCase().includes(search)
-    );
-  });
+
+  // SEARCH RESULTS (loaded from Supabase)
+  const filteredRecords = records;
 
 
   // OPEN QR SCANNER
@@ -370,30 +519,50 @@ export default function App() {
 
 
   // QR SCAN HANDLER
-  const handleBarcodeScanned = ({ data }) => {
+    // QR SCAN HANDLER
+  const handleBarcodeScanned = async ({ data }) => {
     if (scanLocked) return;
 
     setScanLocked(true);
-    setScannedData(String(data));
+    const raw = String(data).trim();
+    setScannedData(raw);
 
-    const clean = (text) =>
-      String(text)
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
+    try {
+      const qrId = raw.replace(/^grave:\/\/qr\//i, '');
 
-    const code = clean(data).replace(/^grave/, '');
+      const { data: qr, error: qrError } = await supabase
+        .from('qr_management')
+        .select('*')
+        .eq('qr_id', qrId)
+        .maybeSingle();
 
-    const match = sampleRecords.find(
-      (record) =>
-        code === record.id ||
-        code.includes(clean(record.plot)) ||
-        code.includes(clean(record.name))
-    );
+      if (qrError) console.log('QR lookup error:', qrError.message);
 
-    if (match) {
-      setScannedRecord(match);
+      if (!qr || qr.status !== 'active') {
+        setScannedRecord(null);
+        setScreen('qrInvalid');
+        return;
+      }
+
+      // linked_plot stores the grave's id, not its plot number
+      const { data: grave, error: graveError } = await supabase
+        .from('grave_management')
+        .select('*')
+        .eq('id', qr.linked_plot)
+        .maybeSingle();
+
+      if (graveError) console.log('Grave lookup error:', graveError.message);
+
+      if (!grave || !grave.occupant) {
+        setScannedRecord(null);
+        setScreen('qrInvalid');
+        return;
+      }
+
+      setScannedRecord(mapGrave(grave));
       setScreen('qrValid');
-    } else {
+    } catch (e) {
+      console.log('Scan error:', e.message);
       setScannedRecord(null);
       setScreen('qrInvalid');
     }
@@ -410,85 +579,152 @@ export default function App() {
 
 
   // SAVE MEMORIAL
-  const handleSaveMemorial = (record) => {
-    const alreadySaved = savedMemorials.some(
-      (item) => item.id === record.id
-    );
+  const handleSaveMemorial = async (record) => {
+    if (savedMemorials.some((item) => item.id === record.id)) {
+      Alert.alert('Already Saved', 'This memorial is already saved.');
+      return;
+    }
 
-    if (alreadySaved) {
-      Alert.alert(
-        'Already Saved',
-        'This memorial is already saved.'
-      );
+    const { error } = await supabase
+      .from('saved_memorials')
+      .insert({ user_id: userId, grave_id: record.dbId });
+
+    if (error) {
+      Alert.alert('Error', error.message);
       return;
     }
 
     setSavedMemorials((previous) => [...previous, record]);
+    Alert.alert('Saved', 'Memorial added to your saved list.');
+  };
 
+
+    // IS A MEMORIAL ALREADY SAVED?
+  const isSaved = (record) =>
+    savedMemorials.some((item) => item.id === record.id);
+
+
+  // REMOVE SAVED MEMORIAL
+  const handleRemoveMemorial = async (record) => {
+    const { data, error } = await supabase
+      .from('saved_memorials')
+      .delete()
+      .eq('user_id', userId)
+      .eq('grave_id', record.dbId)
+      .select('grave_id');
+
+    if (error) {
+      Alert.alert('Error', error.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      Alert.alert('Not removed', 'The server blocked this change. Check the RLS policies.');
+      return;
+    }
+
+    setSavedMemorials((previous) =>
+      previous.filter((item) => item.id !== record.id)
+    );
+  };
+
+
+  // CONFIRM BEFORE REMOVING
+  const confirmRemoveMemorial = (record) => {
     Alert.alert(
-      'Saved',
-      'Memorial added to your saved list.'
+      'Remove Memorial',
+      `Remove ${record.name} from your saved memorials?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => handleRemoveMemorial(record),
+        },
+      ]
     );
   };
 
 
   // UPDATE PROFILE
-  const handleUpdateProfile = () => {
-    if (!fullName.trim() || !email.trim()) {
-      Alert.alert(
-        'Missing Information',
-        'Please complete all fields.'
-      );
+  const handleUpdateProfile = async () => {
+  if (!fullName.trim()) {
+    Alert.alert('Missing Information', 'Please enter your full name.');
+    return;
+  }
+
+  const digits = mobileNumber.replace(/\D/g, ''); // strip dashes and spaces
+
+  if (digits && digits.length !== 11) {
+    Alert.alert('Invalid Number', 'Enter an 11-digit mobile number (09XXXXXXXXX).');
+    return;
+  }
+
+  const { data, error } = await supabase
+      .from('user_management')
+      .update({ full_name: fullName.trim(), mobile_number: digits || null })
+      .eq('id', userId)
+      .select('id');
+
+    if (error) {
+      Alert.alert('Error', error.message);
       return;
     }
 
-    Alert.alert(
-      'Changes Saved',
-      'Your profile has been updated.'
-    );
+    if (!data || data.length === 0) {
+      Alert.alert('Not saved', 'The server blocked this update. Check the RLS policies.');
+      return;
+    }
 
+    setMobileNumber(digits);
+    Alert.alert('Changes Saved', 'Your profile has been updated.');
     setScreen('settings');
   };
 
 
   // CHANGE PASSWORD
-  const handleChangePassword = () => {
+  const handleChangePassword = async () => {
     if (!newPassword.trim() || !confirmNewPassword.trim()) {
-      Alert.alert(
-        'Missing Information',
-        'Please complete both fields.'
-      );
+      Alert.alert('Missing Information', 'Please complete both fields.');
       return;
     }
 
     if (newPassword !== confirmNewPassword) {
-      Alert.alert(
-        'Password Error',
-        'Passwords do not match.'
-      );
+      Alert.alert('Password Error', 'Passwords do not match.');
       return;
     }
 
-    setPassword(newPassword);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (error) {
+      Alert.alert('Error', error.message);
+      return;
+    }
+
     setNewPassword('');
     setConfirmNewPassword('');
-
-    Alert.alert(
-      'Changes Saved',
-      'Your password has been updated.'
-    );
-
+    Alert.alert('Changes Saved', 'Your password has been updated.');
     setScreen('settings');
   };
 
 
   // SEND FEEDBACK
-  const handleSendFeedback = () => {
+  const handleSendFeedback = async () => {
     if (rating === 0) {
-      Alert.alert(
-        'Rating Needed',
-        'Please tap a star to rate GRAVE.'
-      );
+      Alert.alert('Rating Needed', 'Please tap a star to rate GRAVE.');
+      return;
+    }
+
+    const { error } = await supabase.from('feedback_management').insert({
+      name: fullName,
+      email,
+      message: feedbackText.trim() || null,
+      rating,
+      created_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      Alert.alert('Error', error.message);
       return;
     }
 
@@ -863,10 +1099,14 @@ export default function App() {
 
                 <TouchableOpacity
                   style={styles.saveMemorialButton}
-                  onPress={() => handleSaveMemorial(selectedRecord)}
+                  onPress={() =>
+                    isSaved(selectedRecord)
+                      ? confirmRemoveMemorial(selectedRecord)
+                      : handleSaveMemorial(selectedRecord)
+                  }
                 >
                   <Text style={styles.saveMemorialText}>
-                    ♡ Save Memorial
+                    {isSaved(selectedRecord) ? '♥ Saved (tap to remove)' : '♡ Save Memorial'}
                   </Text>
                 </TouchableOpacity>
 
@@ -1028,10 +1268,14 @@ export default function App() {
 
               <TouchableOpacity
                 style={styles.saveMemorialButton}
-                onPress={() => handleSaveMemorial(scannedRecord)}
+                onPress={() =>
+                  isSaved(scannedRecord)
+                    ? confirmRemoveMemorial(scannedRecord)
+                    : handleSaveMemorial(scannedRecord)
+                }
               >
                 <Text style={styles.saveMemorialText}>
-                  ♡ Save Memorial
+                  {isSaved(scannedRecord) ? '♥ Saved (tap to remove)' : '♡ Save Memorial'}
                 </Text>
               </TouchableOpacity>
 
@@ -1298,7 +1542,7 @@ export default function App() {
                     {
                       text: 'Log Out',
                       style: 'destructive',
-                      onPress: () => setScreen('welcome'),
+                      onPress: handleLogout,
                     },
                   ]
                 )
@@ -1380,11 +1624,14 @@ export default function App() {
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
+                editable={false}
               />
 
               <FormInput
                 label="Mobile Number"
                 placeholder="09XX-XXX-XXXX"
+                value={mobileNumber}
+                onChangeText={setMobileNumber}
                 keyboardType="phone-pad"
               />
 
@@ -1482,14 +1729,30 @@ export default function App() {
             {savedMemorials.length > 0 ? (
               <View style={styles.resultsCard}>
                 {savedMemorials.map((record) => (
-                  <RecordItem
-                    key={record.id}
-                    record={record}
-                    onPress={() => {
-                      setSelectedRecord(record);
-                      setScreen('searchRecords');
-                    }}
-                  />
+                  <View key={record.id}>
+                    <RecordItem
+                      record={record}
+                      onPress={() => {
+                        setSelectedRecord(record);
+                        setScreen('searchRecords');
+                      }}
+                    />
+
+                    <TouchableOpacity
+                      onPress={() => confirmRemoveMemorial(record)}
+                      activeOpacity={0.7}
+                      style={{
+                        alignSelf: 'flex-end',
+                        paddingVertical: 6,
+                        paddingHorizontal: 14,
+                        marginBottom: 10,
+                      }}
+                    >
+                      <Text style={{ color: '#c62828', fontWeight: '600' }}>
+                        ♥ Remove
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
                 ))}
               </View>
             ) : (
