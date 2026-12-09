@@ -91,22 +91,44 @@ const FormInput = ({
   secureTextEntry,
   keyboardType,
   editable = true,
-}) => (
-  <View style={styles.inputGroup}>
-    <Text style={styles.label}>{label}</Text>
-    <TextInput
-      style={styles.input}
-      placeholder={placeholder}
-      placeholderTextColor="#999999"
-      value={value}
-      onChangeText={onChangeText}
-      secureTextEntry={secureTextEntry}
-      keyboardType={keyboardType}
-      autoCapitalize="none"
-      editable={editable}
-    />
-  </View>
-);
+}) => {
+  const [hidden, setHidden] = useState(true);
+
+  return (
+    <View style={styles.inputGroup}>
+      <Text style={styles.label}>{label}</Text>
+
+      <View style={styles.inputWrap}>
+        <TextInput
+          style={[styles.input, secureTextEntry && styles.inputWithEye]}
+          placeholder={placeholder}
+          placeholderTextColor="#59789F"
+          value={value}
+          onChangeText={onChangeText}
+          secureTextEntry={secureTextEntry && hidden}
+          keyboardType={keyboardType}
+          autoCapitalize="none"
+          editable={editable}
+        />
+
+        {secureTextEntry && (
+          <TouchableOpacity
+            style={styles.eyeButton}
+            onPress={() => setHidden(!hidden)}
+            activeOpacity={0.7}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons
+              name={hidden ? 'eye-off-outline' : 'eye-outline'}
+              size={20}
+              color="#59789F"
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+};
 
 
 // REUSABLE BUTTON
@@ -906,6 +928,8 @@ function AppContent({ onScreenChange }) {
 
                 <MainButton
                   title="Log In"
+                  color="green"
+                  fullWidth
                   onPress={handleLogin}
                 />
               </View>
@@ -922,6 +946,12 @@ function AppContent({ onScreenChange }) {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+
+        <View style={styles.tagWrap} pointerEvents="none">
+          <View style={styles.tagPill}>
+            <Text style={styles.tagPillText}>FIND. REMEMBER. HONOR.</Text>
+          </View>
+        </View>
       </Background>
     );
   }
@@ -993,6 +1023,8 @@ function AppContent({ onScreenChange }) {
 
                 <MainButton
                   title="Sign Up"
+                  color="green"
+                  fullWidth
                   onPress={handleSignup}
                 />
               </View>
@@ -1011,6 +1043,12 @@ function AppContent({ onScreenChange }) {
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
+
+        <View style={styles.tagWrap} pointerEvents="none">
+          <View style={styles.tagPill}>
+            <Text style={styles.tagPillText}>FIND. REMEMBER. HONOR.</Text>
+          </View>
+        </View>
       </Background>
     );
   }
@@ -1037,7 +1075,7 @@ function AppContent({ onScreenChange }) {
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search by name, plot number/ID"
-                placeholderTextColor="#777777"
+                placeholderTextColor="#59789F"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 autoCapitalize="none"
@@ -1115,7 +1153,7 @@ function AppContent({ onScreenChange }) {
                 <View style={styles.detailsHeader}>
                   {/* DECEASED PERSON'S AVATAR */}
                   <View style={styles.profileCircle}>
-                    <Ionicons name="person" size={28} color="#333333" />
+                    <Ionicons name="person" size={28} color="#1B264C" />
                   </View>
 
                   <View style={styles.detailsNameContainer}>
@@ -1168,7 +1206,7 @@ function AppContent({ onScreenChange }) {
                 >
                   <IconLabel
                     icon={isSaved(selectedRecord) ? 'heart' : 'heart-outline'}
-                    color="#104C36"
+                    color="#243C2C"
                     textStyle={styles.saveMemorialText}
                   >
                     {isSaved(selectedRecord) ? 'Saved (tap to remove)' : 'Save Memorial'}
@@ -1339,7 +1377,7 @@ function AppContent({ onScreenChange }) {
               >
                 <IconLabel
                   icon={isSaved(scannedRecord) ? 'heart' : 'heart-outline'}
-                  color="#104C36"
+                  color="#243C2C"
                   textStyle={styles.saveMemorialText}
                 >
                   {isSaved(scannedRecord) ? 'Saved (tap to remove)' : 'Save Memorial'}
@@ -1487,7 +1525,7 @@ function AppContent({ onScreenChange }) {
               <TextInput
                 style={styles.feedbackInput}
                 placeholder="Tell us about your experience"
-                placeholderTextColor="#999999"
+                placeholderTextColor="#59789F"
                 value={feedbackText}
                 onChangeText={setFeedbackText}
                 multiline
@@ -1804,7 +1842,7 @@ function AppContent({ onScreenChange }) {
             contentContainerStyle={styles.searchContent}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.searchTitle}>SAVED MEMORIALS</Text>
+            <Text style={styles.searchTitle}>I SAVED MEMORIALS</Text>
 
             <TouchableOpacity
               style={styles.savedBack}
@@ -1836,9 +1874,9 @@ function AppContent({ onScreenChange }) {
                       }}
                     >
                       <IconLabel
-                        icon="heart"
-                        color="#c62828"
-                        textStyle={{ color: '#c62828', fontWeight: '600' }}
+                        icon="trash-outline"
+                        color="#FF5C34"
+                        textStyle={{ color: '#FF5C34', fontWeight: '600' }}
                       >
                         Remove
                       </IconLabel>
@@ -1937,7 +1975,7 @@ function AppContent({ onScreenChange }) {
             onPress={() => setScreen('settings')}
           >
             <Ionicons name="person-circle-outline" size={26} style={styles.menuIcon} />
-            <View>
+            <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>Profile</Text>
               <Text style={styles.menuSubtitle}>Account Settings</Text>
             </View>
@@ -1948,7 +1986,7 @@ function AppContent({ onScreenChange }) {
             onPress={openScanner}
           >
             <Ionicons name="qr-code-outline" size={26} style={styles.menuIcon} />
-            <View>
+            <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>QR Code</Text>
               <Text style={styles.menuSubtitle}>
                 Scan or view details of the deceased
@@ -1966,7 +2004,7 @@ function AppContent({ onScreenChange }) {
             }
           >
             <Ionicons name="map-outline" size={26} style={styles.menuIcon} />
-            <View>
+            <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>Virtual Map</Text>
               <Text style={styles.menuSubtitle}>Cemetery Layout</Text>
             </View>
@@ -1980,7 +2018,7 @@ function AppContent({ onScreenChange }) {
             }}
           >
             <Ionicons name="search-outline" size={26} style={styles.menuIcon} />
-            <View>
+            <View style={styles.menuTextWrap}>
               <Text style={styles.menuTitle}>Search Records</Text>
               <Text style={styles.menuSubtitle}>
                 Name, plot number or ID
