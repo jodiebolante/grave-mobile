@@ -273,7 +273,15 @@ const SavedBanner = () => (
 
 // MAIN APP
 function AppContent({ onScreenChange }) {
-  const [screen, setScreen] = useState('welcome');
+  const [screen, setScreen] = useState('splash');
+
+  // SPLASH ANIMATION
+  const splashLogoFade = useRef(new Animated.Value(0)).current;
+  const splashLogoScale = useRef(new Animated.Value(0.85)).current;
+  const splashTagFade = useRef(new Animated.Value(0)).current;
+
+  // DASHBOARD: ABOUT SECTION OPEN / CLOSED
+  const [showAbout, setShowAbout] = useState(false);
 
   // ACCOUNT STATES
   const [fullName, setFullName] = useState('');
@@ -368,16 +376,46 @@ function AppContent({ onScreenChange }) {
     return true;
   };
 
-  // RESTORE SESSION ON APP START
+  // SPLASH, THEN RESTORE SESSION (OR GO TO WELCOME)
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        loadProfile(data.session.user.id).then((ok) => {
-          if (ok) setScreen('dashboard');
-        });
-      }
+    const minSplash = new Promise((resolve) => setTimeout(resolve, 3000));
+
+    const restore = supabase.auth
+      .getSession()
+      .then(({ data }) =>
+        data.session ? loadProfile(data.session.user.id) : false
+      )
+      .catch(() => false);
+
+    Promise.all([restore, minSplash]).then(([ok]) => {
+      setScreen(ok ? 'dashboard' : 'welcome');
     });
   }, []);
+
+  // PLAY THE SPLASH ANIMATION ONCE FONTS ARE READY
+  useEffect(() => {
+    if (!fontsLoaded) return;
+
+    Animated.sequence([
+      Animated.parallel([
+        Animated.timing(splashLogoFade, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+        Animated.timing(splashLogoScale, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+      ]),
+      Animated.timing(splashTagFade, {
+        toValue: 1,
+        duration: 700,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [fontsLoaded]);
 
   // SEARCH (DEBOUNCED)
   useEffect(() => {
@@ -836,6 +874,34 @@ function AppContent({ onScreenChange }) {
       setScreen('settings');
     }
   };
+
+
+  // SCREEN 0: SPLASH
+  if (screen === 'splash') {
+    return (
+      <Background>
+        <View style={styles.splashContainer}>
+          <Animated.Image
+            source={graveLogo}
+            style={[
+              styles.splashLogo,
+              {
+                opacity: splashLogoFade,
+                transform: [{ scale: splashLogoScale }],
+              },
+            ]}
+            resizeMode="contain"
+          />
+
+          <Animated.View style={{ opacity: splashTagFade }}>
+            <View style={styles.splashTagPill}>
+              <Text style={styles.splashTagText}>FIND. REMEMBER. HONOR.</Text>
+            </View>
+          </Animated.View>
+        </View>
+      </Background>
+    );
+  }
 
 
   // SCREEN 1: WELCOME
@@ -1910,133 +1976,168 @@ function AppContent({ onScreenChange }) {
   // SCREEN 13: DASHBOARD
   return (
     <Background>
-      <ScrollView
-        contentContainerStyle={styles.dashboardContainer}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.dashboardHeader}>
-          <Text style={styles.dashboardTitle}>I HOME</Text>
+      <View style={styles.searchScreen}>
+        <ScrollView
+          style={styles.searchScroll}
+          contentContainerStyle={styles.dashboardContainer}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.dashboardHeader}>
+            <Text style={styles.dashboardTitle}>I HOME</Text>
+          </View>
 
+          {/* ABOUT GRAVE: PHOTO BOX (TAP TO OPEN) */}
           <TouchableOpacity
-            onPress={() =>
-              Alert.alert(
-                'Log Out',
-                'Are you sure you want to log out of GRAVE?',
-                [
-                  { text: 'Cancel', style: 'cancel' },
-                  {
-                    text: 'Log Out',
-                    style: 'destructive',
-                    onPress: handleLogout,
-                  },
-                ]
-              )
-            }
+            style={styles.aboutPhotoCard}
+            activeOpacity={0.9}
+            onPress={() => setShowAbout(!showAbout)}
           >
-            <Text style={styles.backText}>Log Out</Text>
+            <ImageBackground
+              source={cemeteryPhoto}
+              style={styles.aboutPhoto}
+              resizeMode="cover"
+            >
+              <View style={styles.aboutPhotoOverlay} />
+
+              <View style={styles.aboutPhotoRow}>
+                <View style={styles.aboutPhotoTextWrap}>
+                  <Text style={styles.aboutPhotoTitle}>About GRAVE</Text>
+                  <Text style={styles.aboutPhotoHint}>
+                    {showAbout ? 'Tap to close' : 'Tap to learn how it works'}
+                  </Text>
+                </View>
+
+                <View style={styles.aboutChevron}>
+                  <Ionicons
+                    name={showAbout ? 'chevron-up' : 'chevron-down'}
+                    size={20}
+                    color="#243C2C"
+                  />
+                </View>
+              </View>
+            </ImageBackground>
           </TouchableOpacity>
-        </View>
 
-        <View style={styles.aboutCard}>
-          <Text style={styles.aboutTitle}>About GRAVE</Text>
+          {/* ABOUT + HOW IT WORKS (SHOWN WHEN OPENED) */}
+          {showAbout && (
+            <View style={styles.aboutCard}>
+              <Text style={styles.aboutDescription}>
+                GRAVE is a mobile application that helps users
+                find the resting place of the deceased with the
+                use of an interactive map. A QR code technology
+                is also integrated that allows users to view the
+                details of the deceased.
+              </Text>
 
-          <Text style={styles.aboutDescription}>
-            GRAVE is a mobile application that helps users
-            find the resting place of the deceased with the
-            use of an interactive map. A QR code technology
-            is also integrated that allows users to view the
-            details of the deceased.
+              <Text style={styles.howTitle}>How It Works</Text>
+
+              <View style={styles.stepRow}>
+                <View style={styles.stepNum}>
+                  <Text style={styles.stepNumText}>1</Text>
+                </View>
+                <Text style={styles.stepText}>
+                  Search by name, plot number or ID.
+                </Text>
+              </View>
+
+              <View style={styles.stepRow}>
+                <View style={styles.stepNum}>
+                  <Text style={styles.stepNumText}>2</Text>
+                </View>
+                <Text style={styles.stepText}>
+                  Navigate with the virtual map to the plot.
+                </Text>
+              </View>
+
+              <View style={styles.stepRow}>
+                <View style={styles.stepNum}>
+                  <Text style={styles.stepNumText}>3</Text>
+                </View>
+                <Text style={styles.stepText}>
+                  Scan the QR code on the grave marker to view the details.
+                </Text>
+              </View>
+
+              <Text style={styles.rememberText}>
+                Find. Remember. Honor.
+              </Text>
+            </View>
+          )}
+
+          <View style={styles.menuGrid}>
+            <TouchableOpacity
+              style={styles.menuCard}
+              onPress={() => setScreen('settings')}
+            >
+              <Ionicons name="person-circle-outline" size={26} style={styles.menuIcon} />
+              <View style={styles.menuTextWrap}>
+                <Text style={styles.menuTitle}>Profile</Text>
+                <Text style={styles.menuSubtitle}>Account Settings</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuCard}
+              onPress={openScanner}
+            >
+              <Ionicons name="qr-code-outline" size={26} style={styles.menuIcon} />
+              <View style={styles.menuTextWrap}>
+                <Text style={styles.menuTitle}>QR Code</Text>
+                <Text style={styles.menuSubtitle}>
+                  Scan or view details of the deceased
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuCard}
+              onPress={() =>
+                Alert.alert(
+                  'Virtual Map',
+                  'Cemetery map will be implemented next.'
+                )
+              }
+            >
+              <Ionicons name="map-outline" size={26} style={styles.menuIcon} />
+              <View style={styles.menuTextWrap}>
+                <Text style={styles.menuTitle}>Virtual Map</Text>
+                <Text style={styles.menuSubtitle}>Cemetery Layout</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuCard}
+              onPress={() => {
+                setSearchQuery('');
+                setScreen('searchRecords');
+              }}
+            >
+              <Ionicons name="search-outline" size={26} style={styles.menuIcon} />
+              <View style={styles.menuTextWrap}>
+                <Text style={styles.menuTitle}>Search Records</Text>
+                <Text style={styles.menuSubtitle}>
+                  Name, plot number or ID
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.dashboardQuestion}>
+            What do you want to do today?
           </Text>
 
           <Image
-            source={cemeteryPhoto}
-            style={styles.cemeteryPhoto}
-            resizeMode="cover"
+            source={graveLogo}
+            style={styles.dashboardLogo}
+            resizeMode="contain"
           />
+        </ScrollView>
 
-          <Text style={styles.howTitle}>How It Works</Text>
-
-          <Text style={styles.howText}>
-            1. Search by name, plot number or ID.
-            {'\n'}
-            2. Navigate with the virtual map to the plot.
-            {'\n'}
-            3. Scan the QR code on the grave marker to view the details.
-          </Text>
-
-          <Text style={styles.rememberText}>
-            Find. Remember. Honor.
-          </Text>
-        </View>
-
-        <View style={styles.menuGrid}>
-          <TouchableOpacity
-            style={styles.menuCard}
-            onPress={() => setScreen('settings')}
-          >
-            <Ionicons name="person-circle-outline" size={26} style={styles.menuIcon} />
-            <View style={styles.menuTextWrap}>
-              <Text style={styles.menuTitle}>Profile</Text>
-              <Text style={styles.menuSubtitle}>Account Settings</Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.menuCard}
-            onPress={openScanner}
-          >
-            <Ionicons name="qr-code-outline" size={26} style={styles.menuIcon} />
-            <View style={styles.menuTextWrap}>
-              <Text style={styles.menuTitle}>QR Code</Text>
-              <Text style={styles.menuSubtitle}>
-                Scan or view details of the deceased
-              </Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.menuCard}
-            onPress={() =>
-              Alert.alert(
-                'Virtual Map',
-                'Cemetery map will be implemented next.'
-              )
-            }
-          >
-            <Ionicons name="map-outline" size={26} style={styles.menuIcon} />
-            <View style={styles.menuTextWrap}>
-              <Text style={styles.menuTitle}>Virtual Map</Text>
-              <Text style={styles.menuSubtitle}>Cemetery Layout</Text>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.menuCard}
-            onPress={() => {
-              setSearchQuery('');
-              setScreen('searchRecords');
-            }}
-          >
-            <Ionicons name="search-outline" size={26} style={styles.menuIcon} />
-            <View style={styles.menuTextWrap}>
-              <Text style={styles.menuTitle}>Search Records</Text>
-              <Text style={styles.menuSubtitle}>
-                Name, plot number or ID
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
-        <Text style={styles.dashboardQuestion}>
-          What do you want to do today?
-        </Text>
-
-        <Image
-          source={graveLogo}
-          style={styles.dashboardLogo}
-          resizeMode="contain"
+        <BottomNavigation
+          active="home"
+          onNavigate={handleNavigation}
         />
-      </ScrollView>
+      </View>
     </Background>
   );
 }

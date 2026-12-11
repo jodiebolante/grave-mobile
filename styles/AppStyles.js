@@ -58,6 +58,36 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
+  // SPLASH SCREEN
+  splashContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 25,
+  },
+
+  splashLogo: {
+    width: 320,
+    height: 240,
+    marginBottom: 20,
+  },
+
+  splashTagPill: {
+    paddingVertical: 9,
+    paddingHorizontal: 26,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(223, 244, 120, 0.5)',
+    backgroundColor: 'rgba(36, 60, 44, 0.65)',
+  },
+
+  splashTagText: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#DFF478',
+    fontSize: 12,
+    letterSpacing: 3,
+  },
+
   // BUTTONS
   mainButton: {
     width: '88%',
@@ -267,7 +297,7 @@ const styles = StyleSheet.create({
   },
 
   aboutCard: {
-    marginTop: 22,
+    marginTop: 12,
     backgroundColor: '#E6EBE1',
     borderRadius: 18,
     padding: 20,
@@ -281,6 +311,103 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
+  },
+
+  // About GRAVE photo box (tap to open)
+  aboutPhotoCard: {
+    marginTop: 18,
+    borderRadius: 18,
+    overflow: 'hidden',
+    elevation: 8,
+    shadowColor: '#1B264C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+  },
+
+  aboutPhoto: {
+    width: '100%',
+    height: 150,
+    justifyContent: 'flex-end',
+  },
+
+  aboutPhotoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(36, 60, 44, 0.55)',
+  },
+
+  aboutPhotoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+  },
+
+  aboutPhotoTextWrap: {
+    flex: 1,
+    paddingRight: 10,
+  },
+
+  aboutPhotoTitle: {
+    fontFamily: 'Inter_800ExtraBold',
+    color: '#FFFFFF',
+    fontSize: 30,
+    letterSpacing: 0.5,
+    textShadowColor: '#1B264C',
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowOpacity: 0.25,
+    textShadowRadius: 10,
+  },
+
+  aboutPhotoHint: {
+    fontFamily: 'Inter_500Medium',
+    color: '#DFF478',
+    fontSize: 13,
+    marginTop: 2,
+    textShadowColor: '#1B264C',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowOpacity: 0.25,
+    textShadowRadius: 6,
+  },
+
+  aboutChevron: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#DFF478',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  stepRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+
+  stepNum: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#243C2C',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+
+  stepNumText: {
+    fontFamily: 'Inter_700Bold',
+    color: '#DFF478',
+    fontSize: 13,
+  },
+
+  stepText: {
+    flex: 1,
+    fontFamily: 'Inter_400Regular',
+    color: '#1B264C',
+    fontSize: 14,
+    lineHeight: 20,
   },
 
   aboutTitle: {
@@ -390,8 +517,12 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     textAlign: 'center',
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 16,
     marginTop: 8,
+    textShadowColor: '#1B264C',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+    textShadowOpacity: 0.5,
   },
 
   dashboardLogo: {
