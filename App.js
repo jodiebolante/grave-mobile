@@ -342,6 +342,16 @@ function AppContent({ onScreenChange }) {
       return false;
     }
 
+
+    if (data.role !== 'user') {
+      await supabase.auth.signOut();
+      Alert.alert(
+        'Login Failed',
+        'This app is for users only. Admins should log in on the admin website.'
+      );
+      return false;
+    }
+
     if (data.status !== 'active') {
       await supabase.auth.signOut();
       Alert.alert(
@@ -388,9 +398,27 @@ function AppContent({ onScreenChange }) {
       .catch(() => false);
 
     Promise.all([restore, minSplash]).then(([ok]) => {
-      setScreen(ok ? 'dashboard' : 'welcome');
+      setScreen((current) =>
+        current === 'emailVerified' ? current : ok ? 'dashboard' : 'welcome'
+      );
     });
   }, []);
+
+
+    // SHOW "EMAIL VERIFIED" WHEN THE VERIFICATION LINK OPENS THE APP
+  useEffect(() => {
+    const handleUrl = (url) => {
+      if (url && url.includes('email-verified')) {
+        setScreen('emailVerified');
+      }
+    };
+
+    Linking.getInitialURL().then(handleUrl);
+    const sub = Linking.addEventListener('url', ({ url }) => handleUrl(url));
+
+    return () => sub.remove();
+  }, []);
+
 
   // PLAY THE SPLASH ANIMATION ONCE FONTS ARE READY
   useEffect(() => {
@@ -551,7 +579,6 @@ function AppContent({ onScreenChange }) {
     }
   };
 
-
   // SIGN UP
   const handleSignup = async () => {
     if (
@@ -569,12 +596,13 @@ function AppContent({ onScreenChange }) {
       return;
     }
 
+
     const { error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
         data: { full_name: fullName.trim() },
-        emailRedirectTo: Linking.createURL('email-verified'),
+        emailRedirectTo: 'grave://email-verified',
       },
     });
 
@@ -875,6 +903,10 @@ function AppContent({ onScreenChange }) {
     }
   };
 
+   // SCREEN: EMAIL VERIFIED
+  if (screen === 'emailVerified') {
+    return <EmailVerifiedScreen onContinue={() => setScreen('login')} />;
+  }
 
   // SCREEN 0: SPLASH
   if (screen === 'splash') {
@@ -2142,6 +2174,23 @@ function AppContent({ onScreenChange }) {
   );
 }
 
+function EmailVerifiedScreen({ onContinue }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: '#fff' }}>
+      <Text style={{ fontSize: 48 }}>✅</Text>
+      <Text style={{ fontSize: 24, fontWeight: 'bold', marginTop: 16 }}>Email Verified</Text>
+      <Text style={{ fontSize: 16, textAlign: 'center', marginTop: 8, color: '#555' }}>
+        Your email has been confirmed. Your account will be reviewed by an admin before you can log in.
+      </Text>
+      <TouchableOpacity
+        onPress={onContinue}
+        style={{ marginTop: 24, backgroundColor: '#2e7d32', paddingVertical: 12, paddingHorizontal: 32, borderRadius: 8 }}
+      >
+        <Text style={{ color: '#fff', fontSize: 16 }}>Go to Login</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
 
 // FADE TRANSITION BETWEEN SCREENS
 export default function App() {
